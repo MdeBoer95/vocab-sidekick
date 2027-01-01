@@ -1,4 +1,4 @@
-const CACHE_NAME = "vocab-sidekick-pwa-v4";
+const CACHE_NAME = "vocab-sidekick-pwa-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
