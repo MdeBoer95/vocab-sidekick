@@ -29,6 +29,12 @@ const RESPONSE_SCHEMA = {
       description:
         "Concise explanation (1-2 sentences) of the word's meaning, tone, and usage nuance in this specific context.",
     },
+    otherMeanings: {
+      type: "ARRAY",
+      items: { type: "STRING" },
+      description:
+        "Short list of other common meanings of this word (different from its meaning in this sentence) to avoid confusion with double meanings. Each item should be brief (a few words). Return an empty array if there are no other common meanings.",
+    },
   },
   required: [
     "translation",
@@ -36,6 +42,7 @@ const RESPONSE_SCHEMA = {
     "naturalInConvo",
     "everydayAlternative",
     "nuance",
+    "otherMeanings",
   ],
 };
 
@@ -57,6 +64,7 @@ export async function analyzeWord({ word, sentence, apiKey, nativeLanguage }) {
     "3. Judge whether it sounds natural in everyday spoken English conversation (naturalInConvo: true/false).",
     "4. If it sounds formal, journalistic, or bookish, suggest a natural everyday spoken English alternative in everydayAlternative (otherwise return an empty string).",
     "5. Briefly explain the nuance and tone in 1-2 clear sentences.",
+    `6. In otherMeanings, list up to 4 other common meanings of "${word}" (not the one used in this sentence), each as a very short phrase in ${targetLanguage} or simple English, so the learner isn't confused by double meanings. Return an empty array if it only has one common meaning.`,
   ].join("\n");
 
   const response = await fetch(GEMINI_ENDPOINT, {
@@ -112,5 +120,8 @@ export async function analyzeWord({ word, sentence, apiKey, nativeLanguage }) {
     naturalInConvo: Boolean(parsed.naturalInConvo),
     everydayAlternative: String(parsed.everydayAlternative ?? ""),
     nuance: String(parsed.nuance ?? ""),
+    otherMeanings: Array.isArray(parsed.otherMeanings)
+      ? parsed.otherMeanings.map((item) => String(item).trim()).filter(Boolean)
+      : [],
   };
 }

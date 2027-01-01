@@ -10,6 +10,26 @@
     <header class="app-header">
       <div class="brand">
         <span class="brand-title">Vocab Sidekick</span>
+        <div class="font-controls" aria-label="Font size controls">
+          <button
+            id="font-dec-btn"
+            class="font-btn"
+            type="button"
+            title="Decrease font size (Cmd/Ctrl -)"
+            aria-label="Decrease font size"
+          >
+            −
+          </button>
+          <button
+            id="font-inc-btn"
+            class="font-btn"
+            type="button"
+            title="Increase font size (Cmd/Ctrl +)"
+            aria-label="Increase font size"
+          >
+            +
+          </button>
+        </div>
       </div>
       <nav class="tabs" role="tablist" aria-label="Vocab Sidekick views">
         <button
@@ -87,6 +107,11 @@
           <div class="field">
             <span class="field-label">Nuance</span>
             <p id="res-nuance" class="body-text"></p>
+          </div>
+
+          <div id="res-other-meanings-block" class="field hidden">
+            <span class="field-label">Other meanings</span>
+            <ul id="res-other-meanings" class="other-meanings-list"></ul>
           </div>
 
           <div class="field">

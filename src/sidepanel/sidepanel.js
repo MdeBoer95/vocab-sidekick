@@ -2,6 +2,12 @@ import { vocabStore } from "../storage/index.js";
 import { analyzeWord } from "../services/gemini.js";
 
 const SETTINGS_KEY = "vocab_settings";
+const FONT_SIZE_KEY = "vocab_font_size";
+const DEFAULT_FONT_SIZE = 15.5;
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 22;
+const FONT_STEP = 1.5;
+
 const DEFAULT_SETTINGS = {
   apiKey: "",
   nativeLanguage: "Spanish",
@@ -9,12 +15,15 @@ const DEFAULT_SETTINGS = {
 
 const state = {
   settings: { ...DEFAULT_SETTINGS },
+  fontSize: DEFAULT_FONT_SIZE,
   savedEntries: [],
   currentResult: null,
   lastLookupTimestamp: 0,
 };
 
 // DOM elements
+const fontDecBtn = document.getElementById("font-dec-btn");
+const fontIncBtn = document.getElementById("font-inc-btn");
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = {
   analyze: document.getElementById("panel-analyze"),
@@ -44,6 +53,8 @@ const resTranslation = document.getElementById("res-translation");
 const resAltBlock = document.getElementById("res-alt-block");
 const resAlt = document.getElementById("res-alt");
 const resNuance = document.getElementById("res-nuance");
+const resOtherMeaningsBlock = document.getElementById("res-other-meanings-block");
+const resOtherMeanings = document.getElementById("res-other-meanings");
 const resSentence = document.getElementById("res-sentence");
 const resSourceLink = document.getElementById("res-source-link");
 const saveVocabBtn = document.getElementById("save-vocab-btn");
@@ -139,6 +150,22 @@ function renderAnalysisResult(lookup, analysis) {
   }
 
   resNuance.textContent = analysis.nuance;
+
+  resOtherMeanings.textContent = "";
+  const otherMeanings = Array.isArray(analysis.otherMeanings)
+    ? analysis.otherMeanings
+    : [];
+  if (otherMeanings.length > 0) {
+    for (const meaning of otherMeanings) {
+      const li = document.createElement("li");
+      li.textContent = meaning;
+      resOtherMeanings.appendChild(li);
+    }
+    resOtherMeaningsBlock.classList.remove("hidden");
+  } else {
+    resOtherMeaningsBlock.classList.add("hidden");
+  }
+
   renderHighlightedSentence(resSentence, lookup.sentence, lookup.word);
 
   if (lookup.url && isSafeHttpUrl(lookup.url)) {
@@ -253,6 +280,13 @@ function renderSavedList() {
       li.appendChild(altEl);
     }
 
+    if (Array.isArray(entry.otherMeanings) && entry.otherMeanings.length > 0) {
+      const otherEl = document.createElement("p");
+      otherEl.className = "saved-other-meanings";
+      otherEl.textContent = `Other meanings: ${entry.otherMeanings.join(" · ")}`;
+      li.appendChild(otherEl);
+    }
+
     if (entry.sentence) {
       const sentEl = document.createElement("p");
       sentEl.className = "saved-sentence";
@@ -295,17 +329,60 @@ async function refreshSavedEntries() {
   }
 }
 
+function applyFontSize(size, persist = false) {
+  const clamped = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
+  state.fontSize = clamped;
+  document.documentElement.style.setProperty("--base-font-size", `${clamped}px`);
+  fontDecBtn.disabled = clamped <= MIN_FONT_SIZE;
+  fontIncBtn.disabled = clamped >= MAX_FONT_SIZE;
+
+  if (persist) {
+    chrome.storage.local.set({ [FONT_SIZE_KEY]: clamped }).catch(() => {});
+  }
+}
+
 async function loadSettings() {
-  const result = await chrome.storage.local.get(SETTINGS_KEY);
+  const result = await chrome.storage.local.get([SETTINGS_KEY, FONT_SIZE_KEY]);
   state.settings = {
     ...DEFAULT_SETTINGS,
     ...(result[SETTINGS_KEY] || {}),
   };
   apiKeyInput.value = state.settings.apiKey;
   nativeLangInput.value = state.settings.nativeLanguage;
+
+  const storedFontSize = Number(result[FONT_SIZE_KEY]);
+  applyFontSize(
+    Number.isFinite(storedFontSize) && storedFontSize > 0
+      ? storedFontSize
+      : DEFAULT_FONT_SIZE
+  );
 }
 
 // Event Listeners
+fontDecBtn.addEventListener("click", () => {
+  applyFontSize(state.fontSize - FONT_STEP, true);
+});
+
+fontIncBtn.addEventListener("click", () => {
+  applyFontSize(state.fontSize + FONT_STEP, true);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+    return;
+  }
+  if (event.key === "=" || event.key === "+") {
+    event.preventDefault();
+    applyFontSize(state.fontSize + FONT_STEP, true);
+  } else if (event.key === "-") {
+    event.preventDefault();
+    applyFontSize(state.fontSize - FONT_STEP, true);
+  } else if (event.key === "0") {
+    event.preventDefault();
+    applyFontSize(DEFAULT_FONT_SIZE, true);
+  }
+});
+
 tabButtons.forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
