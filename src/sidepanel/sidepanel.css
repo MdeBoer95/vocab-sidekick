@@ -75,29 +75,54 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
-.brand-title {
+.trail-status {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  font-size: 1.14rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #f8fbfe;
-  text-shadow: 0 1px 5px rgba(10, 22, 36, 0.55);
+  gap: 10px;
+  min-width: 0;
 }
 
 .brand-mascot {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 2px 6px rgba(10, 22, 36, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 8px rgba(10, 22, 36, 0.38);
   flex-shrink: 0;
+}
+
+.trail-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.trail-rank {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #f8fbfe;
+  text-shadow: 0 1px 4px rgba(10, 22, 36, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trail-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(235, 244, 252, 0.85);
+  text-shadow: 0 1px 3px rgba(10, 22, 36, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
 }
 
 .header-controls {

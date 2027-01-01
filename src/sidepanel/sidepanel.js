@@ -36,6 +36,8 @@ const state = {
 };
 
 // DOM elements
+const trailRankEl = document.getElementById("trail-rank");
+const trailSubEl = document.getElementById("trail-sub");
 const fontDecBtn = document.getElementById("font-dec-btn");
 const fontIncBtn = document.getElementById("font-inc-btn");
 const settingsToggleBtn = document.getElementById("settings-toggle-btn");
@@ -455,10 +457,35 @@ async function handleLookup(lookup) {
   renderAnalyzeList();
 }
 
+const TRAIL_MILESTONES = [
+  { min: 100, name: "Summit Club", next: null },
+  { min: 50, name: "High Camp", next: 100 },
+  { min: 25, name: "Glacier Pass", next: 50 },
+  { min: 10, name: "Alpine Ridge", next: 25 },
+  { min: 3, name: "Timberline", next: 10 },
+  { min: 0, name: "Base Camp", next: 3 },
+];
+
+function updateTrailStatus(count) {
+  const tier =
+    TRAIL_MILESTONES.find((m) => count >= m.min) ||
+    TRAIL_MILESTONES[TRAIL_MILESTONES.length - 1];
+  trailRankEl.textContent = tier.name;
+  if (count === 0) {
+    trailSubEl.textContent = "Highlight a word to begin";
+  } else if (tier.next) {
+    const remaining = tier.next - count;
+    trailSubEl.textContent = `${count} saved · ${remaining} to next camp`;
+  } else {
+    trailSubEl.textContent = `${count} words · Peak reached`;
+  }
+}
+
 function renderSavedList() {
   const entries = state.savedEntries;
   const count = entries.length;
 
+  updateTrailStatus(count);
   savedCountBadge.textContent = String(count);
   savedSummary.textContent = `${count} saved ${count === 1 ? "word" : "words"}`;
   exportJsonBtn.disabled = count === 0;
