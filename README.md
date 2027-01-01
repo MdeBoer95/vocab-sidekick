@@ -10,25 +10,35 @@ A zero-build-step Chrome Extension (Manifest V3) for learning English vocabulary
 4. Click the extension icon to open the Side Panel, go to the **Settings** tab, and enter your **Gemini API key** and **Native Language**.
 5. Highlight any word on an article, right-click it, and select **Analyze "<word>" with Vocab Sidekick**.
 
-## Supabase Sync & Mobile PWA
+## Supabase Sync & Hosting the Mobile PWA (GitHub Pages)
 
-The repository includes a zero-build-step mobile **Progressive Web App** in `pwa/` and a Supabase sync adapter in `src/storage/supabaseAdapter.js`.
+The repository includes a zero-build-step mobile **Progressive Web App** in `pwa/` with **SM-2 Spaced Repetition** (`Again`, `Good`, `Easy`) that syncs with the Chrome extension via Supabase.
 
-### 1. Set up Supabase
-1. Create a Supabase project and run `supabase/schema.sql` in the **SQL Editor** to create the `vocab_entries` table and RLS policies.
-2. Create an email/password user in **Authentication → Users** (or sign up via the PWA).
-3. Replace the placeholders in:
-   - `src/config/supabase.js` (`url`, `anonKey`, `email`, `password`) — enables automatic Supabase sync in the Chrome extension (while placeholders remain, it uses `chrome.storage.local`).
-   - `pwa/config.js` (`url`, `anonKey`) — connects the mobile PWA (while placeholders remain, the PWA runs in local Demo Mode with sample words).
+### 1. Set up Supabase (free tier)
+1. Go to [supabase.com](https://supabase.com) and create a new project.
+2. Open **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, and click **Run**.
+   - This creates `vocab_entries` (including spaced-repetition fields `srs_reps`, `srs_interval`, `srs_ease`, `srs_next_review`) and Row Level Security policies so each user can only access their own words.
+3. Go to **Project Settings → API** and copy:
+   - **Project URL** (`https://<project-ref>.supabase.co`)
+   - **anon public key** (safe to include in frontend code because RLS protects all rows).
+4. Paste both values into `src/config/supabase.js` and `pwa/config.js`.
 
-### 2. Preview & Install the Mobile PWA
-Serve the `pwa/` folder locally (or deploy it to GitHub Pages / Netlify / Vercel):
+### 2. Host the PWA on GitHub Pages (simplest)
+1. Push this repo to GitHub (public repo for free GitHub Pages, or private on Pro):
+   ```bash
+   cd vocab-sidekick
+   gh repo create vocab-sidekick --public --source=. --remote=origin --push
+   ```
+2. On GitHub, open **Settings → Pages**:
+   - **Source**: `Deploy from a branch`
+   - **Branch**: `master` (or `main`) and folder `/ (root)` → **Save**.
+3. Wait ~1 minute. Your mobile PWA will be live at:
+   `https://<your-username>.github.io/vocab-sidekick/pwa/`
+   *(Alternatively, connect the repo on [vercel.com](https://vercel.com) and set **Root Directory** to `pwa` for a root-level URL like `https://vocab-sidekick.vercel.app`.)*
 
-```bash
-cd pwa && python3 -m http.server 8080
-```
-
-Open on your phone and tap **Share → Add to Home Screen** (iOS Safari) or **Install app** (Android Chrome).
+### 3. Sign in on Extension & Phone
+- **Chrome Extension**: Open Settings (gear icon) → switch **Storage & Account** to **Cloud account** → click **Create Account** (or **Sign In**). Prefer no account? Leave it on **Local only** to keep everything in `chrome.storage.local`.
+- **Phone**: Open `https://<your-username>.github.io/vocab-sidekick/pwa/` in Safari (iOS) or Chrome (Android), tap **Share → Add to Home Screen** (or **Install app**), then sign in under the **Account** tab with the same email & password.
 
 ## Swapping to a Custom REST Backend
 

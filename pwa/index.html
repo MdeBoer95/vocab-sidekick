@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#2c1f17" />
+    <meta name="theme-color" content="#e7dac6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Vocab Sidekick" />
@@ -64,8 +64,9 @@
           <div class="form-group">
             <label for="study-count-select" class="field-label">Words to practice</label>
             <select id="study-count-select" class="select-input">
+              <option value="due" selected>Due today (Spaced Repetition)</option>
               <option value="5">Most recent 5</option>
-              <option value="10" selected>Most recent 10</option>
+              <option value="10">Most recent 10</option>
               <option value="20">Most recent 20</option>
               <option value="all">All saved words</option>
             </select>
@@ -117,11 +118,17 @@
                 Reveal Answer
               </button>
               <div id="study-grade-actions" class="quiz-grade-actions hidden">
-                <button id="study-missed-btn" type="button" class="btn btn-missed">
-                  Still learning
+                <button id="study-again-btn" type="button" class="btn btn-srs btn-again">
+                  <span>Again</span>
+                  <small id="study-again-hint">Today</small>
                 </button>
-                <button id="study-got-btn" type="button" class="btn btn-got">
-                  Got it
+                <button id="study-good-btn" type="button" class="btn btn-srs btn-good">
+                  <span>Good</span>
+                  <small id="study-good-hint">1d</small>
+                </button>
+                <button id="study-easy-btn" type="button" class="btn btn-srs btn-easy">
+                  <span>Easy</span>
+                  <small id="study-easy-hint">4d</small>
                 </button>
               </div>
             </div>

@@ -1,5 +1,16 @@
-import { vocabStore } from "../storage/index.js";
+import {
+  vocabStore,
+  getStorageMode,
+  setStorageMode,
+  supabaseAuth,
+  isSupabaseConfigured,
+} from "../storage/index.js";
 import { analyzeWord } from "../services/gemini.js";
+import {
+  isDueForReview,
+  computeNextReview,
+  formatIntervalLabel,
+} from "../services/srs.js";
 
 const SETTINGS_KEY = "vocab_settings";
 const FONT_SIZE_KEY = "vocab_font_size";
@@ -66,8 +77,12 @@ const quizFeedback = document.getElementById("quiz-feedback");
 const quizAnswerArea = document.getElementById("quiz-answer-area");
 const quizRevealBtn = document.getElementById("quiz-reveal-btn");
 const quizGradeActions = document.getElementById("quiz-grade-actions");
-const quizMissedBtn = document.getElementById("quiz-missed-btn");
-const quizGotBtn = document.getElementById("quiz-got-btn");
+const quizAgainBtn = document.getElementById("quiz-again-btn");
+const quizGoodBtn = document.getElementById("quiz-good-btn");
+const quizEasyBtn = document.getElementById("quiz-easy-btn");
+const quizAgainHint = document.getElementById("quiz-again-hint");
+const quizGoodHint = document.getElementById("quiz-good-hint");
+const quizEasyHint = document.getElementById("quiz-easy-hint");
 const quizSummary = document.getElementById("quiz-summary");
 const quizFinalScore = document.getElementById("quiz-final-score");
 const quizMissedSection = document.getElementById("quiz-missed-section");
@@ -91,6 +106,21 @@ const settingsForm = document.getElementById("settings-form");
 const apiKeyInput = document.getElementById("api-key-input");
 const nativeLangInput = document.getElementById("native-lang-input");
 const settingsStatus = document.getElementById("settings-status");
+
+const modeLocalBtn = document.getElementById("mode-local-btn");
+const modeCloudBtn = document.getElementById("mode-cloud-btn");
+const modeHelpText = document.getElementById("mode-help-text");
+const cloudAuthSection = document.getElementById("cloud-auth-section");
+const cloudPlaceholderNote = document.getElementById("cloud-placeholder-note");
+const cloudAuthForm = document.getElementById("cloud-auth-form");
+const cloudEmailInput = document.getElementById("cloud-email-input");
+const cloudPasswordInput = document.getElementById("cloud-password-input");
+const cloudSignupBtn = document.getElementById("cloud-signup-btn");
+const cloudConnectedBox = document.getElementById("cloud-connected-box");
+const cloudUserEmail = document.getElementById("cloud-user-email");
+const cloudSyncBtn = document.getElementById("cloud-sync-btn");
+const cloudSignoutBtn = document.getElementById("cloud-signout-btn");
+const cloudAuthStatus = document.getElementById("cloud-auth-status");
 
 function switchTab(tabName) {
   state.activeTab = tabName;
@@ -595,9 +625,10 @@ function syncQuizSetupView() {
     showQuizScreen("empty");
     return;
   }
-  quizAvailableText.textContent = `${total} saved ${
+  const dueCount = state.savedEntries.filter(isDueForReview).length;
+  quizAvailableText.textContent = `${dueCount} due today · ${total} saved ${
     total === 1 ? "word" : "words"
-  } available (newest first).`;
+  } total.`;
   showQuizScreen("setup");
 }
 
@@ -745,6 +776,10 @@ function revealQuizAnswer() {
     quizAnswerArea.appendChild(sentTrans);
   }
 
+  quizAgainHint.textContent = formatIntervalLabel(computeNextReview(entry, "again").srsInterval);
+  quizGoodHint.textContent = formatIntervalLabel(computeNextReview(entry, "good").srsInterval);
+  quizEasyHint.textContent = formatIntervalLabel(computeNextReview(entry, "easy").srsInterval);
+
   quizAnswerArea.classList.remove("hidden");
   quizRevealBtn.classList.add("hidden");
   quizGradeActions.classList.remove("hidden");
@@ -773,16 +808,27 @@ function checkClozeInput() {
   revealQuizAnswer();
 }
 
-function gradeQuizCard(gotIt) {
+async function gradeQuizCard(rating) {
   const entry = state.quiz.deck[state.quiz.index];
   if (!entry) {
     return;
   }
 
-  if (gotIt) {
-    state.quiz.correct += 1;
-  } else {
+  const srsPatch = computeNextReview(entry, rating);
+  Object.assign(entry, srsPatch);
+
+  if (rating === "again") {
     state.quiz.missed.push(entry);
+  } else {
+    state.quiz.correct += 1;
+  }
+
+  if (entry.id) {
+    try {
+      await vocabStore.update(entry.id, srsPatch);
+    } catch {
+      // Keep session moving even if offline/sync fails temporarily.
+    }
   }
 
   state.quiz.index += 1;
@@ -890,12 +936,133 @@ clearAnalyzeBtn.addEventListener("click", () => {
   renderAnalyzeList();
 });
 
+function setCloudStatus(text, isError = false) {
+  cloudAuthStatus.textContent = text;
+  cloudAuthStatus.classList.toggle("error", Boolean(isError));
+}
+
+async function syncStorageSettingsUI() {
+  const mode = await getStorageMode();
+  const isCloud = mode === "cloud";
+
+  modeLocalBtn.classList.toggle("active", !isCloud);
+  modeCloudBtn.classList.toggle("active", isCloud);
+  cloudAuthSection.classList.toggle("hidden", !isCloud);
+
+  if (!isCloud) {
+    modeHelpText.textContent = "Saved locally in Chrome. No account required.";
+    return;
+  }
+
+  modeHelpText.textContent =
+    "Synced to your Supabase account so you can study on your phone.";
+
+  const configured = isSupabaseConfigured();
+  cloudPlaceholderNote.classList.toggle("hidden", configured);
+
+  if (!configured) {
+    cloudAuthForm.classList.add("hidden");
+    cloudConnectedBox.classList.add("hidden");
+    return;
+  }
+
+  const session = await supabaseAuth.getStoredSession();
+  const isSignedIn = Boolean(session?.access_token);
+  cloudAuthForm.classList.toggle("hidden", isSignedIn);
+  cloudConnectedBox.classList.toggle("hidden", !isSignedIn);
+
+  if (isSignedIn) {
+    cloudUserEmail.textContent = `Signed in as ${session.user?.email || "your account"}`;
+  }
+}
+
+async function selectStorageMode(mode) {
+  await setStorageMode(mode);
+  setCloudStatus("");
+  await syncStorageSettingsUI();
+  try {
+    await refreshSavedEntries();
+  } catch (err) {
+    setCloudStatus(err.message || "Sign in to load cloud vocabulary.", true);
+  }
+}
+
+modeLocalBtn.addEventListener("click", () => selectStorageMode("local"));
+modeCloudBtn.addEventListener("click", () => selectStorageMode("cloud"));
+
+cloudAuthForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setCloudStatus("Signing in...");
+  try {
+    await supabaseAuth.signIn(
+      cloudEmailInput.value.trim(),
+      cloudPasswordInput.value
+    );
+    cloudPasswordInput.value = "";
+    setCloudStatus("Signed in and synced.");
+    await syncStorageSettingsUI();
+    await refreshSavedEntries();
+  } catch (err) {
+    setCloudStatus(err.message || "Sign in failed.", true);
+  }
+});
+
+cloudSignupBtn.addEventListener("click", async () => {
+  const email = cloudEmailInput.value.trim();
+  const password = cloudPasswordInput.value;
+  if (!email || !password) {
+    setCloudStatus("Enter email and password first.", true);
+    return;
+  }
+  setCloudStatus("Creating account...");
+  try {
+    const res = await supabaseAuth.signUp(email, password);
+    cloudPasswordInput.value = "";
+    if (res?.access_token) {
+      setCloudStatus("Account created & signed in.");
+      await syncStorageSettingsUI();
+      await refreshSavedEntries();
+    } else {
+      setCloudStatus("Account created! Confirm your email, then sign in.");
+    }
+  } catch (err) {
+    setCloudStatus(err.message || "Sign up failed.", true);
+  }
+});
+
+cloudSyncBtn.addEventListener("click", async () => {
+  setCloudStatus("Syncing...");
+  try {
+    await refreshSavedEntries();
+    setCloudStatus("Synced.");
+  } catch (err) {
+    setCloudStatus(err.message || "Sync failed.", true);
+  }
+});
+
+cloudSignoutBtn.addEventListener("click", async () => {
+  await supabaseAuth.signOut();
+  setCloudStatus("Signed out.");
+  await syncStorageSettingsUI();
+  state.savedEntries = [];
+  renderSavedList();
+});
+
 quizStartBtn.addEventListener("click", () => {
   const countVal = quizCountSelect.value;
-  const pool =
-    countVal === "all"
-      ? state.savedEntries
-      : state.savedEntries.slice(0, Number(countVal));
+  let pool;
+  if (countVal === "due") {
+    pool = state.savedEntries.filter(isDueForReview);
+    if (pool.length === 0) {
+      quizAvailableText.textContent =
+        "All caught up for today! Choose 'Most recent' or 'All' for extra practice.";
+      return;
+    }
+  } else if (countVal === "all") {
+    pool = state.savedEntries;
+  } else {
+    pool = state.savedEntries.slice(0, Number(countVal));
+  }
   startQuiz(pool, quizModeSelect.value);
 });
 
@@ -907,8 +1074,9 @@ quizAnswerInput.addEventListener("keydown", (event) => {
     checkClozeInput();
   }
 });
-quizMissedBtn.addEventListener("click", () => gradeQuizCard(false));
-quizGotBtn.addEventListener("click", () => gradeQuizCard(true));
+quizAgainBtn.addEventListener("click", () => gradeQuizCard("again"));
+quizGoodBtn.addEventListener("click", () => gradeQuizCard("good"));
+quizEasyBtn.addEventListener("click", () => gradeQuizCard("easy"));
 quizRetryMissedBtn.addEventListener("click", () => {
   startQuiz(state.quiz.missed, state.quiz.mode);
 });
@@ -982,7 +1150,12 @@ async function loadGreeting() {
 }
 
 async function init() {
-  await Promise.all([loadSettings(), refreshSavedEntries(), loadGreeting()]);
+  await Promise.all([loadSettings(), syncStorageSettingsUI(), loadGreeting()]);
+  try {
+    await refreshSavedEntries();
+  } catch {
+    // Cloud mode may be selected while signed out; Settings shows sign-in prompt.
+  }
 
   const sessionData = await chrome.storage.session.get([
     "pendingLookup",

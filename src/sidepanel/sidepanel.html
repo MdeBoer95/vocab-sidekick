@@ -165,8 +165,9 @@
           <div class="form-group">
             <label for="quiz-count-select" class="field-label">Words to practice</label>
             <select id="quiz-count-select" class="select-input">
+              <option value="due" selected>Due today (Spaced Repetition)</option>
               <option value="5">Most recent 5</option>
-              <option value="10" selected>Most recent 10</option>
+              <option value="10">Most recent 10</option>
               <option value="20">Most recent 20</option>
               <option value="all">All saved words</option>
             </select>
@@ -218,11 +219,17 @@
                 Reveal Answer
               </button>
               <div id="quiz-grade-actions" class="quiz-grade-actions hidden">
-                <button id="quiz-missed-btn" type="button" class="btn btn-missed">
-                  Still learning
+                <button id="quiz-again-btn" type="button" class="btn btn-srs btn-again">
+                  <span>Again</span>
+                  <small id="quiz-again-hint">Today</small>
                 </button>
-                <button id="quiz-got-btn" type="button" class="btn btn-got">
-                  Got it
+                <button id="quiz-good-btn" type="button" class="btn btn-srs btn-good">
+                  <span>Good</span>
+                  <small id="quiz-good-hint">1d</small>
+                </button>
+                <button id="quiz-easy-btn" type="button" class="btn btn-srs btn-easy">
+                  <span>Easy</span>
+                  <small id="quiz-easy-hint">4d</small>
                 </button>
               </div>
             </div>
@@ -281,6 +288,82 @@
             <span id="settings-status" class="status-text" role="status"></span>
           </div>
         </form>
+
+        <div class="card sync-card">
+          <div class="form-group">
+            <span class="field-label">Storage &amp; Account</span>
+            <div class="mode-toggle" role="radiogroup" aria-label="Storage mode">
+              <button
+                id="mode-local-btn"
+                type="button"
+                class="mode-btn active"
+                data-mode="local"
+              >
+                Local only
+              </button>
+              <button
+                id="mode-cloud-btn"
+                type="button"
+                class="mode-btn"
+                data-mode="cloud"
+              >
+                Cloud account
+              </button>
+            </div>
+            <span id="mode-help-text" class="help-text">
+              Saved locally in Chrome. No account required.
+            </span>
+          </div>
+
+          <div id="cloud-auth-section" class="cloud-auth-section hidden">
+            <div id="cloud-placeholder-note" class="notice-inline hidden">
+              Add your Supabase URL &amp; anon key in <code>src/config/supabase.js</code> to enable cloud sign-in.
+            </div>
+
+            <form id="cloud-auth-form" class="cloud-auth-form">
+              <div class="form-group">
+                <label for="cloud-email-input" class="field-label">Email</label>
+                <input
+                  id="cloud-email-input"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="cloud-password-input" class="field-label">Password</label>
+                <input
+                  id="cloud-password-input"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+              <div class="cloud-auth-actions">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+                <button id="cloud-signup-btn" type="button" class="btn btn-secondary">
+                  Create Account
+                </button>
+              </div>
+            </form>
+
+            <div id="cloud-connected-box" class="cloud-connected-box hidden">
+              <p id="cloud-user-email" class="body-text"></p>
+              <div class="cloud-auth-actions">
+                <button id="cloud-sync-btn" type="button" class="btn btn-secondary">
+                  Sync Now
+                </button>
+                <button id="cloud-signout-btn" type="button" class="btn btn-secondary">
+                  Sign Out
+                </button>
+              </div>
+            </div>
+
+            <span id="cloud-auth-status" class="status-text" role="status"></span>
+          </div>
+        </div>
       </section>
     </main>
 

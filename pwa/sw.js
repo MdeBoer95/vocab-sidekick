@@ -1,15 +1,13 @@
-const CACHE_NAME = "vocab-sidekick-pwa-v1";
+const CACHE_NAME = "vocab-sidekick-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./srs.js",
   "./config.js",
   "./supabase.js",
   "./manifest.webmanifest",
-  "./assets/cafe-header.jpg",
-  "./assets/cafe-empty.jpg",
-  "./assets/cafe-quiz.jpg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

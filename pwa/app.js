@@ -3,10 +3,16 @@ import {
   getStoredSession,
   listVocab,
   removeVocab,
+  updateVocab,
   signInWithPassword,
   signOut,
   signUpWithPassword,
 } from "./supabase.js";
+import {
+  isDueForReview,
+  computeNextReview,
+  formatIntervalLabel,
+} from "./srs.js";
 
 const state = {
   entries: [],
@@ -58,8 +64,12 @@ const studyFeedback = document.getElementById("study-feedback");
 const studyAnswerArea = document.getElementById("study-answer-area");
 const studyRevealBtn = document.getElementById("study-reveal-btn");
 const studyGradeActions = document.getElementById("study-grade-actions");
-const studyMissedBtn = document.getElementById("study-missed-btn");
-const studyGotBtn = document.getElementById("study-got-btn");
+const studyAgainBtn = document.getElementById("study-again-btn");
+const studyGoodBtn = document.getElementById("study-good-btn");
+const studyEasyBtn = document.getElementById("study-easy-btn");
+const studyAgainHint = document.getElementById("study-again-hint");
+const studyGoodHint = document.getElementById("study-good-hint");
+const studyEasyHint = document.getElementById("study-easy-hint");
 const studySummary = document.getElementById("study-summary");
 const studyFinalScore = document.getElementById("study-final-score");
 const studyMissedSection = document.getElementById("study-missed-section");
@@ -395,9 +405,10 @@ function renderStudySetup() {
 
   studyEmpty.classList.add("hidden");
   studySetup.classList.remove("hidden");
-  studyAvailableText.textContent = `${state.entries.length} saved ${
+  const dueCount = state.entries.filter(isDueForReview).length;
+  studyAvailableText.textContent = `${dueCount} due today · ${state.entries.length} saved ${
     state.entries.length === 1 ? "word" : "words"
-  } ready for study.`;
+  } total.`;
 }
 
 function startStudy(deck, mode) {
@@ -501,6 +512,9 @@ function revealStudyAnswer() {
     studyAnswerArea.appendChild(w);
   }
   appendWordDetailFields(studyAnswerArea, entry);
+  studyAgainHint.textContent = formatIntervalLabel(computeNextReview(entry, "again").srsInterval);
+  studyGoodHint.textContent = formatIntervalLabel(computeNextReview(entry, "good").srsInterval);
+  studyEasyHint.textContent = formatIntervalLabel(computeNextReview(entry, "easy").srsInterval);
   studyAnswerArea.classList.remove("hidden");
   studyRevealBtn.classList.add("hidden");
   studyGradeActions.classList.remove("hidden");
@@ -523,13 +537,27 @@ function checkClozeAnswer() {
   revealStudyAnswer();
 }
 
-function gradeCard(gotIt) {
+async function gradeCard(rating) {
   const entry = state.quiz.deck[state.quiz.index];
-  if (gotIt) {
-    state.quiz.correct += 1;
-  } else {
+  if (!entry) return;
+
+  const srsPatch = computeNextReview(entry, rating);
+  Object.assign(entry, srsPatch);
+
+  if (rating === "again") {
     state.quiz.missed.push(entry);
+  } else {
+    state.quiz.correct += 1;
   }
+
+  if (entry.id) {
+    try {
+      await updateVocab(entry.id, srsPatch);
+    } catch {
+      // Continue study session even if offline.
+    }
+  }
+
   state.quiz.index += 1;
   renderStudyCard();
 }
@@ -577,7 +605,19 @@ vocabSearch.addEventListener("input", (e) => {
 
 studyStartBtn.addEventListener("click", () => {
   const val = studyCountSelect.value;
-  const deck = val === "all" ? state.entries : state.entries.slice(0, Number(val));
+  let deck;
+  if (val === "due") {
+    deck = state.entries.filter(isDueForReview);
+    if (deck.length === 0) {
+      studyAvailableText.textContent =
+        "All caught up for today! Choose 'Most recent' or 'All' for extra practice.";
+      return;
+    }
+  } else if (val === "all") {
+    deck = state.entries;
+  } else {
+    deck = state.entries.slice(0, Number(val));
+  }
   startStudy(deck, studyModeSelect.value);
 });
 
@@ -589,8 +629,9 @@ studyAnswerInput.addEventListener("keydown", (e) => {
     checkClozeAnswer();
   }
 });
-studyGotBtn.addEventListener("click", () => gradeCard(true));
-studyMissedBtn.addEventListener("click", () => gradeCard(false));
+studyAgainBtn.addEventListener("click", () => gradeCard("again"));
+studyGoodBtn.addEventListener("click", () => gradeCard("good"));
+studyEasyBtn.addEventListener("click", () => gradeCard("easy"));
 studyRetryBtn.addEventListener("click", () =>
   startStudy(state.quiz.missed, state.quiz.mode)
 );

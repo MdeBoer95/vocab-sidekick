@@ -56,18 +56,13 @@ body {
   display: none !important;
 }
 
-/* Morning Coffee & Newspaper Hero Header */
+/* Clean Warm Beige Coffee Header */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background-image:
-    linear-gradient(180deg, rgba(44, 29, 19, 0.62) 0%, rgba(40, 26, 17, 0.8) 100%),
-    url("assets/cafe-header.jpg");
-  background-size: cover;
-  background-position: center 54%;
-  border-bottom: 1px solid rgba(255, 245, 230, 0.18);
-  box-shadow: 0 4px 16px rgba(34, 22, 14, 0.22);
+  background: linear-gradient(180deg, #eee4d4 0%, #e7dac6 100%);
+  border-bottom: 1px solid var(--border);
   padding: 13px 14px 12px;
 }
 
@@ -76,7 +71,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .greeting-row {
@@ -87,19 +82,17 @@ body {
 }
 
 .coffee-icon {
-  color: #f3d299;
-  filter: drop-shadow(0 1px 3px rgba(24, 14, 8, 0.5));
+  color: var(--primary);
   flex-shrink: 0;
 }
 
 .greeting-text {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  font-size: 1.18rem;
+  font-size: 1.16rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: #fdf8f0;
-  text-shadow: 0 1px 5px rgba(24, 14, 8, 0.55);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -116,10 +109,8 @@ body {
   align-items: center;
   gap: 2px;
   padding: 2px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(253, 250, 245, 0.72);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
 }
 
@@ -134,7 +125,7 @@ body {
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #f2f7f0;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -146,21 +137,19 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(253, 250, 245, 0.78);
+  border-color: var(--border-strong);
 }
 
 .font-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.28);
-  border-color: rgba(255, 255, 255, 0.42);
-  color: #ffffff;
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .font-btn:active:not(:disabled),
@@ -169,10 +158,9 @@ body {
 }
 
 .icon-btn.active {
-  background: var(--surface);
-  border-color: var(--surface);
-  color: var(--primary);
-  box-shadow: 0 2px 6px rgba(10, 24, 16, 0.22);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fffdf9;
 }
 
 .font-btn:disabled {
@@ -184,10 +172,7 @@ body {
   display: flex;
   gap: 4px;
   padding: 3px;
-  background: rgba(34, 22, 14, 0.48);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 245, 230, 0.18);
+  background: #ddd0bc;
   border-radius: 10px;
 }
 
@@ -201,7 +186,7 @@ body {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(242, 247, 240, 0.85);
+  color: var(--text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -210,14 +195,14 @@ body {
 }
 
 .tab-btn:hover:not(.active) {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  background: rgba(253, 250, 245, 0.45);
 }
 
 .tab-btn.active {
   color: var(--primary-hover);
   background: var(--surface);
-  box-shadow: 0 2px 6px rgba(10, 24, 16, 0.22);
+  box-shadow: 0 1px 3px rgba(42, 30, 22, 0.1);
 }
 
 .count-badge {
@@ -228,8 +213,8 @@ body {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  background: rgba(124, 82, 48, 0.14);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 700;
 }
@@ -278,23 +263,11 @@ body {
 /* Empty & Loading States */
 .empty-state {
   text-align: center;
-  padding: 0 20px 24px;
+  padding: 34px 20px;
   color: var(--text-muted);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.empty-state::before {
-  content: "";
-  display: block;
-  height: 152px;
-  margin: 0 -20px 16px;
-  background:
-    linear-gradient(180deg, rgba(253, 250, 245, 0) 68%, rgba(253, 250, 245, 1) 100%),
-    url("assets/cafe-empty.jpg") center 50% / cover no-repeat;
 }
 
 .empty-title {
@@ -849,24 +822,12 @@ body {
   text-align: center;
 }
 
-/* Quiz with Cozy Café Window Banner */
+/* Quiz */
 .quiz-setup,
 .quiz-summary {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  overflow: hidden;
-}
-
-.quiz-setup::before,
-.quiz-summary::before {
-  content: "";
-  display: block;
-  height: 122px;
-  margin: -16px -16px 2px;
-  background:
-    linear-gradient(180deg, rgba(253, 250, 245, 0) 62%, rgba(253, 250, 245, 1) 100%),
-    url("assets/cafe-quiz.jpg") center 50% / cover no-repeat;
 }
 
 .quiz-title {
@@ -961,26 +922,121 @@ body {
   width: 100%;
 }
 
-.btn-missed {
+.btn-srs {
   flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  line-height: 1.15;
+}
+
+.btn-srs small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.btn-again {
+  background: var(--danger-bg);
+  border-color: #f3c4be;
+  color: var(--danger);
+}
+
+.btn-again:hover {
+  background: #fbe3df;
+}
+
+.btn-good {
   background: var(--formal-bg);
   border-color: var(--formal-border);
   color: var(--formal-text);
 }
 
-.btn-missed:hover {
-  background: #f8ebc8;
+.btn-good:hover {
+  background: #f6e7c6;
 }
 
-.btn-got {
-  flex: 1;
+.btn-easy {
   background: var(--natural-bg);
   border-color: var(--natural-border);
   color: var(--natural-text);
 }
 
-.btn-got:hover {
-  background: #d2edd9;
+.btn-easy:hover {
+  background: #dce8d6;
+}
+
+/* Storage & Cloud Account Card in Settings */
+.sync-card {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--neutral-bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--primary-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.cloud-auth-section,
+.cloud-auth-form,
+.cloud-connected-box {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cloud-auth-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cloud-auth-actions .btn {
+  flex: 1;
+}
+
+.notice-inline {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--formal-bg);
+  border: 1px solid var(--formal-border);
+  color: var(--formal-text);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.notice-inline code {
+  background: rgba(124, 82, 48, 0.12);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.status-text.error {
+  color: var(--danger);
 }
 
 .quiz-final-score {

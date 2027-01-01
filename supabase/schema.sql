@@ -15,11 +15,18 @@ create table if not exists public.vocab_entries (
   sentence_translation text not null default '',
   url text not null default '',
   title text not null default '',
+  srs_reps integer not null default 0,
+  srs_interval integer not null default 0,
+  srs_ease double precision not null default 2.5,
+  srs_next_review timestamptz,
   created_at timestamptz not null default now()
 );
 
 create index if not exists vocab_entries_user_created_idx
   on public.vocab_entries (user_id, created_at desc);
+
+create index if not exists vocab_entries_user_due_idx
+  on public.vocab_entries (user_id, srs_next_review asc nulls first);
 
 alter table public.vocab_entries enable row level security;
 
@@ -31,6 +38,12 @@ create policy "Users can view their own vocab"
 create policy "Users can insert their own vocab"
   on public.vocab_entries
   for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update their own vocab"
+  on public.vocab_entries
+  for update
+  using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 create policy "Users can delete their own vocab"

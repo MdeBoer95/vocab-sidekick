@@ -70,6 +70,10 @@ function rowToEntry(row) {
     url: row.url || "",
     title: row.title || "",
     createdAt: row.created_at || new Date().toISOString(),
+    srsReps: Number(row.srs_reps) || 0,
+    srsInterval: Number(row.srs_interval) || 0,
+    srsEase: Number(row.srs_ease) || 2.5,
+    srsNextReview: row.srs_next_review || null,
   };
 }
 
@@ -250,4 +254,44 @@ export async function removeVocab(id) {
     throw new Error(`Failed to delete entry (${res.status})`);
   }
   return true;
+}
+
+export async function updateVocab(id, patch) {
+  if (!isSupabaseConfigured()) {
+    const entries = getDemoEntries();
+    const idx = entries.findIndex((e) => e.id === id);
+    if (idx !== -1) {
+      entries[idx] = { ...entries[idx], ...patch };
+      localStorage.setItem(DEMO_VOCAB_KEY, JSON.stringify(entries));
+      return entries[idx];
+    }
+    return null;
+  }
+  const session = await ensureFreshSession();
+  if (!session) throw new Error("Not signed in");
+
+  const body = {};
+  if (patch.srsReps !== undefined) body.srs_reps = patch.srsReps;
+  if (patch.srsInterval !== undefined) body.srs_interval = patch.srsInterval;
+  if (patch.srsEase !== undefined) body.srs_ease = patch.srsEase;
+  if (patch.srsNextReview !== undefined) body.srs_next_review = patch.srsNextReview;
+
+  const res = await fetch(
+    `${baseUrl()}/rest/v1/vocab_entries?id=eq.${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(body),
+    }
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to update entry (${res.status})`);
+  }
+  const rows = await res.json();
+  return rows[0] ? rowToEntry(rows[0]) : null;
 }

@@ -59,12 +59,8 @@ body {
   top: 0;
   z-index: 20;
   padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
-  background-image:
-    linear-gradient(180deg, rgba(44, 29, 19, 0.62) 0%, rgba(40, 26, 17, 0.8) 100%),
-    url("./assets/cafe-header.jpg");
-  background-size: cover;
-  background-position: center 54%;
-  box-shadow: 0 4px 16px rgba(34, 22, 14, 0.22);
+  background: linear-gradient(180deg, #eee4d4 0%, #e7dac6 100%);
+  border-bottom: 1px solid var(--border);
 }
 
 .header-inner {
@@ -84,7 +80,7 @@ body {
 }
 
 .coffee-icon {
-  color: #f3d299;
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -92,8 +88,7 @@ body {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #fdf8f0;
-  text-shadow: 0 1px 5px rgba(24, 14, 8, 0.55);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,11 +100,9 @@ body {
   gap: 6px;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 245, 230, 0.28);
-  background: rgba(255, 248, 238, 0.16);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #fdf8f0;
+  border: 1px solid var(--border);
+  background: rgba(253, 250, 245, 0.85);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -164,23 +157,11 @@ body {
 
 .empty-state {
   text-align: center;
-  padding: 0 20px 26px;
+  padding: 36px 20px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px dashed var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
   color: var(--text-muted);
-}
-
-.empty-state::before {
-  content: "";
-  display: block;
-  height: 158px;
-  margin: 0 -20px 18px;
-  background:
-    linear-gradient(180deg, rgba(253, 250, 245, 0) 66%, rgba(253, 250, 245, 1) 100%),
-    url("./assets/cafe-empty.jpg") center 50% / cover no-repeat;
 }
 
 .empty-title {
@@ -203,18 +184,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  overflow: hidden;
-}
-
-.quiz-setup::before,
-.quiz-summary::before {
-  content: "";
-  display: block;
-  height: 136px;
-  margin: -18px -18px 2px;
-  background:
-    linear-gradient(180deg, rgba(253, 250, 245, 0) 62%, rgba(253, 250, 245, 1) 100%),
-    url("./assets/cafe-quiz.jpg") center 50% / cover no-repeat;
 }
 
 .quiz-title,
@@ -524,15 +493,33 @@ body {
   border-color: var(--border);
 }
 
-.btn-missed {
+.btn-srs {
   flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 6px;
+  line-height: 1.15;
+}
+
+.btn-srs small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.btn-again {
+  background: #fdf2f0;
+  border-color: #f3c4be;
+  color: #b44332;
+}
+
+.btn-good {
   background: var(--formal-bg);
   border-color: var(--formal-border);
   color: var(--formal-text);
 }
 
-.btn-got {
-  flex: 1;
+.btn-easy {
   background: var(--natural-bg);
   border-color: var(--natural-border);
   color: var(--natural-text);
