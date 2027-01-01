@@ -1,15 +1,36 @@
 import { chromeAdapter } from "./chromeAdapter.js";
 import { createSupabaseAdapter } from "./supabaseAdapter.js";
-import { SUPABASE_CONFIG, isSupabaseConfigured } from "../config/supabase.js";
+import { SUPABASE_CONFIG, isSupabaseConfigured as checkSupabaseConfigured } from "../config/supabase.js";
 
-const SETTINGS_KEY = "vocab_settings";
+const STORAGE_MODE_KEY = "vocab_storage_mode";
 
 export const supabaseAdapter = createSupabaseAdapter(SUPABASE_CONFIG);
 
+export const supabaseAuth = {
+  getStoredSession: () => supabaseAdapter.getStoredSession(),
+  signIn: (email, password) => supabaseAdapter.signIn(email, password),
+  signUp: (email, password) => supabaseAdapter.signUp(email, password),
+  signOut: () => supabaseAdapter.signOut(),
+};
+
+export function isSupabaseConfigured() {
+  return checkSupabaseConfigured(SUPABASE_CONFIG);
+}
+
+export async function getStorageMode() {
+  const result = await chrome.storage.local.get(STORAGE_MODE_KEY);
+  return result[STORAGE_MODE_KEY] === "cloud" ? "cloud" : "local";
+}
+
+export async function setStorageMode(mode) {
+  const normalized = mode === "cloud" ? "cloud" : "local";
+  await chrome.storage.local.set({ [STORAGE_MODE_KEY]: normalized });
+  return normalized;
+}
+
 async function resolveAdapter() {
-  const result = await chrome.storage.local.get(SETTINGS_KEY);
-  const mode = result[SETTINGS_KEY]?.storageMode || "local";
-  if (mode === "cloud" && isSupabaseConfigured(SUPABASE_CONFIG)) {
+  const mode = await getStorageMode();
+  if (mode === "cloud" && isSupabaseConfigured()) {
     return supabaseAdapter;
   }
   return chromeAdapter;

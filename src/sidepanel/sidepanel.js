@@ -1018,7 +1018,7 @@ cloudSignupBtn.addEventListener("click", async () => {
   try {
     const res = await supabaseAuth.signUp(email, password);
     cloudPasswordInput.value = "";
-    if (res?.access_token) {
+    if (res?.session?.access_token) {
       setCloudStatus("Account created & signed in.");
       await syncStorageSettingsUI();
       await refreshSavedEntries();
