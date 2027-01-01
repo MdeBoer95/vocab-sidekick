@@ -51,6 +51,15 @@
           Saved <span id="saved-count" class="count-badge">0</span>
         </button>
         <button
+          id="tab-quiz"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="quiz"
+        >
+          Quiz
+        </button>
+        <button
           id="tab-settings"
           class="tab-btn"
           role="tab"
@@ -100,6 +109,104 @@
         </div>
 
         <ul id="saved-list" class="saved-list"></ul>
+      </section>
+
+      <!-- Quiz View -->
+      <section id="panel-quiz" class="tab-panel" role="tabpanel">
+        <div id="quiz-empty" class="empty-state hidden">
+          <p class="empty-title">No saved words to quiz yet</p>
+          <p class="empty-hint">
+            Save at least one word from the Analyze tab to start a quiz.
+          </p>
+        </div>
+
+        <div id="quiz-setup" class="card quiz-setup hidden">
+          <h2 class="quiz-title">Quiz recent vocabulary</h2>
+          <p id="quiz-available-text" class="muted-text"></p>
+
+          <div class="form-group">
+            <label for="quiz-count-select" class="field-label">Words to practice</label>
+            <select id="quiz-count-select" class="select-input">
+              <option value="5">Most recent 5</option>
+              <option value="10" selected>Most recent 10</option>
+              <option value="20">Most recent 20</option>
+              <option value="all">All saved words</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quiz-mode-select" class="field-label">Quiz mode</label>
+            <select id="quiz-mode-select" class="select-input">
+              <option value="recall" selected>Recall meaning (Word → Translation)</option>
+              <option value="cloze">Fill in the blank (Context → Word)</option>
+            </select>
+          </div>
+
+          <button id="quiz-start-btn" type="button" class="btn btn-primary">
+            Start Quiz
+          </button>
+        </div>
+
+        <div id="quiz-active" class="hidden">
+          <div class="quiz-progress-row">
+            <span id="quiz-progress-text" class="muted-text"></span>
+            <span id="quiz-score-text" class="muted-text"></span>
+          </div>
+          <div class="progress-track">
+            <div id="quiz-progress-bar" class="progress-fill"></div>
+          </div>
+
+          <article class="card quiz-card">
+            <div id="quiz-prompt-area"></div>
+
+            <div id="quiz-cloze-input-row" class="quiz-input-row hidden">
+              <input
+                id="quiz-answer-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Type the English word..."
+              />
+              <button id="quiz-check-btn" type="button" class="btn btn-secondary">
+                Check
+              </button>
+            </div>
+
+            <p id="quiz-feedback" class="quiz-feedback hidden"></p>
+
+            <div id="quiz-answer-area" class="quiz-answer-area hidden"></div>
+
+            <div class="card-actions">
+              <button id="quiz-reveal-btn" type="button" class="btn btn-primary">
+                Reveal Answer
+              </button>
+              <div id="quiz-grade-actions" class="quiz-grade-actions hidden">
+                <button id="quiz-missed-btn" type="button" class="btn btn-missed">
+                  Still learning
+                </button>
+                <button id="quiz-got-btn" type="button" class="btn btn-got">
+                  Got it
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div id="quiz-summary" class="card quiz-summary hidden">
+          <h2 class="quiz-title">Quiz complete</h2>
+          <p id="quiz-final-score" class="quiz-final-score"></p>
+          <div id="quiz-missed-section" class="field hidden">
+            <span class="field-label">Review missed words</span>
+            <ul id="quiz-missed-list" class="quiz-missed-list"></ul>
+          </div>
+          <div class="quiz-summary-actions">
+            <button id="quiz-retry-missed-btn" type="button" class="btn btn-primary hidden">
+              Retry Missed
+            </button>
+            <button id="quiz-restart-btn" type="button" class="btn btn-secondary">
+              New Quiz
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- Settings View -->

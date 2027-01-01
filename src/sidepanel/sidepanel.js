@@ -21,6 +21,15 @@ const state = {
   savedEntries: [],
   analyzeCards: [],
   lastLookupTimestamp: 0,
+  quiz: {
+    active: false,
+    deck: [],
+    index: 0,
+    mode: "recall",
+    revealed: false,
+    correct: 0,
+    missed: [],
+  },
 };
 
 // DOM elements
@@ -30,8 +39,36 @@ const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = {
   analyze: document.getElementById("panel-analyze"),
   saved: document.getElementById("panel-saved"),
+  quiz: document.getElementById("panel-quiz"),
   settings: document.getElementById("panel-settings"),
 };
+
+const quizEmpty = document.getElementById("quiz-empty");
+const quizSetup = document.getElementById("quiz-setup");
+const quizAvailableText = document.getElementById("quiz-available-text");
+const quizCountSelect = document.getElementById("quiz-count-select");
+const quizModeSelect = document.getElementById("quiz-mode-select");
+const quizStartBtn = document.getElementById("quiz-start-btn");
+const quizActive = document.getElementById("quiz-active");
+const quizProgressText = document.getElementById("quiz-progress-text");
+const quizScoreText = document.getElementById("quiz-score-text");
+const quizProgressBar = document.getElementById("quiz-progress-bar");
+const quizPromptArea = document.getElementById("quiz-prompt-area");
+const quizClozeInputRow = document.getElementById("quiz-cloze-input-row");
+const quizAnswerInput = document.getElementById("quiz-answer-input");
+const quizCheckBtn = document.getElementById("quiz-check-btn");
+const quizFeedback = document.getElementById("quiz-feedback");
+const quizAnswerArea = document.getElementById("quiz-answer-area");
+const quizRevealBtn = document.getElementById("quiz-reveal-btn");
+const quizGradeActions = document.getElementById("quiz-grade-actions");
+const quizMissedBtn = document.getElementById("quiz-missed-btn");
+const quizGotBtn = document.getElementById("quiz-got-btn");
+const quizSummary = document.getElementById("quiz-summary");
+const quizFinalScore = document.getElementById("quiz-final-score");
+const quizMissedSection = document.getElementById("quiz-missed-section");
+const quizMissedList = document.getElementById("quiz-missed-list");
+const quizRetryMissedBtn = document.getElementById("quiz-retry-missed-btn");
+const quizRestartBtn = document.getElementById("quiz-restart-btn");
 
 const savedCountBadge = document.getElementById("saved-count");
 const savedSummary = document.getElementById("saved-summary");
@@ -60,6 +97,10 @@ function switchTab(tabName) {
   Object.entries(tabPanels).forEach(([name, panel]) => {
     panel.classList.toggle("active", name === tabName);
   });
+
+  if (tabName === "quiz" && !state.quiz.active) {
+    syncQuizSetupView();
+  }
 }
 
 function isSafeHttpUrl(url) {
@@ -481,9 +522,258 @@ async function refreshSavedEntries() {
   try {
     state.savedEntries = await vocabStore.list();
     renderSavedList();
+    if (!state.quiz.active) {
+      syncQuizSetupView();
+    }
   } catch (err) {
     console.error("Failed to load saved entries:", err);
   }
+}
+
+// Quiz
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showQuizScreen(screen) {
+  quizEmpty.classList.toggle("hidden", screen !== "empty");
+  quizSetup.classList.toggle("hidden", screen !== "setup");
+  quizActive.classList.toggle("hidden", screen !== "active");
+  quizSummary.classList.toggle("hidden", screen !== "summary");
+}
+
+function syncQuizSetupView() {
+  const total = state.savedEntries.length;
+  if (total === 0) {
+    showQuizScreen("empty");
+    return;
+  }
+  quizAvailableText.textContent = `${total} saved ${
+    total === 1 ? "word" : "words"
+  } available (newest first).`;
+  showQuizScreen("setup");
+}
+
+function maskWordInSentence(sentence, word) {
+  if (!sentence || !word) {
+    return sentence || "_____";
+  }
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(escaped, "ig");
+  return regex.test(sentence) ? sentence.replace(regex, "_____") : `${sentence} (_____)`;
+}
+
+function startQuiz(entries, mode) {
+  if (!entries.length) {
+    syncQuizSetupView();
+    return;
+  }
+  state.quiz = {
+    active: true,
+    deck: shuffleArray(entries),
+    index: 0,
+    mode,
+    revealed: false,
+    correct: 0,
+    missed: [],
+  };
+  showQuizScreen("active");
+  renderQuizCard();
+}
+
+function renderQuizCard() {
+  const { deck, index, mode, correct, missed } = state.quiz;
+  const entry = deck[index];
+  if (!entry) {
+    renderQuizSummary();
+    return;
+  }
+
+  state.quiz.revealed = false;
+  quizProgressText.textContent = `Card ${index + 1} of ${deck.length}`;
+  quizScoreText.textContent = `${correct} ✓ · ${missed.length} ✗`;
+  quizProgressBar.style.width = `${(index / deck.length) * 100}%`;
+
+  quizPromptArea.textContent = "";
+  quizAnswerArea.textContent = "";
+  quizAnswerArea.classList.add("hidden");
+  quizFeedback.textContent = "";
+  quizFeedback.className = "quiz-feedback hidden";
+  quizRevealBtn.classList.remove("hidden");
+  quizGradeActions.classList.add("hidden");
+
+  if (mode === "cloze") {
+    const label = document.createElement("span");
+    label.className = "field-label";
+    label.textContent = "Fill in the missing English word";
+    quizPromptArea.appendChild(label);
+
+    const quote = document.createElement("blockquote");
+    quote.className = "sentence-quote";
+    quote.textContent = maskWordInSentence(entry.sentence, entry.word);
+    quizPromptArea.appendChild(quote);
+
+    if (entry.translation) {
+      const hint = document.createElement("p");
+      hint.className = "translation-text";
+      hint.textContent = `Meaning: ${entry.translation}`;
+      quizPromptArea.appendChild(hint);
+    }
+
+    quizAnswerInput.value = "";
+    quizClozeInputRow.classList.remove("hidden");
+    quizAnswerInput.focus();
+  } else {
+    quizClozeInputRow.classList.add("hidden");
+
+    const label = document.createElement("span");
+    label.className = "field-label";
+    label.textContent = "What does this mean in context?";
+    quizPromptArea.appendChild(label);
+
+    const heading = document.createElement("h2");
+    heading.className = "word-heading";
+    heading.textContent = entry.word;
+    quizPromptArea.appendChild(heading);
+
+    if (entry.sentence) {
+      const quote = document.createElement("blockquote");
+      quote.className = "sentence-quote";
+      renderHighlightedSentence(quote, entry.sentence, entry.word);
+      quizPromptArea.appendChild(quote);
+    }
+  }
+}
+
+function revealQuizAnswer() {
+  if (state.quiz.revealed) {
+    return;
+  }
+  const entry = state.quiz.deck[state.quiz.index];
+  if (!entry) {
+    return;
+  }
+
+  state.quiz.revealed = true;
+  quizAnswerArea.textContent = "";
+
+  if (state.quiz.mode === "cloze") {
+    const wordField = createField("Word");
+    const wordText = document.createElement("p");
+    wordText.className = "word-heading";
+    wordText.textContent = entry.word;
+    wordField.appendChild(wordText);
+    quizAnswerArea.appendChild(wordField);
+  }
+
+  const transField = createField("Translation");
+  const transText = document.createElement("p");
+  transText.className = "translation-text";
+  transText.textContent = entry.translation || "—";
+  transField.appendChild(transText);
+  quizAnswerArea.appendChild(transField);
+
+  if (entry.everydayAlternative) {
+    const altField = createField("Everyday alternative");
+    const altText = document.createElement("p");
+    altText.className = "alt-text";
+    altText.textContent = entry.everydayAlternative;
+    altField.appendChild(altText);
+    quizAnswerArea.appendChild(altField);
+  }
+
+  if (entry.nuance) {
+    const nuanceField = createField("Nuance");
+    const nuanceText = document.createElement("p");
+    nuanceText.className = "body-text";
+    nuanceText.textContent = entry.nuance;
+    nuanceField.appendChild(nuanceText);
+    quizAnswerArea.appendChild(nuanceField);
+  }
+
+  if (entry.sentenceTranslation) {
+    const sentTrans = document.createElement("p");
+    sentTrans.className = "sentence-translation";
+    sentTrans.textContent = `DE: ${entry.sentenceTranslation}`;
+    quizAnswerArea.appendChild(sentTrans);
+  }
+
+  quizAnswerArea.classList.remove("hidden");
+  quizRevealBtn.classList.add("hidden");
+  quizGradeActions.classList.remove("hidden");
+}
+
+function checkClozeInput() {
+  const entry = state.quiz.deck[state.quiz.index];
+  if (!entry) {
+    return;
+  }
+  const guess = quizAnswerInput.value.trim().toLowerCase();
+  const target = (entry.word || "").trim().toLowerCase();
+
+  if (!guess) {
+    revealQuizAnswer();
+    return;
+  }
+
+  if (guess === target) {
+    quizFeedback.textContent = `Exact match: "${entry.word}"`;
+    quizFeedback.className = "quiz-feedback correct";
+  } else {
+    quizFeedback.textContent = `You typed "${quizAnswerInput.value.trim()}" — answer is "${entry.word}"`;
+    quizFeedback.className = "quiz-feedback incorrect";
+  }
+  revealQuizAnswer();
+}
+
+function gradeQuizCard(gotIt) {
+  const entry = state.quiz.deck[state.quiz.index];
+  if (!entry) {
+    return;
+  }
+
+  if (gotIt) {
+    state.quiz.correct += 1;
+  } else {
+    state.quiz.missed.push(entry);
+  }
+
+  state.quiz.index += 1;
+  if (state.quiz.index >= state.quiz.deck.length) {
+    renderQuizSummary();
+  } else {
+    renderQuizCard();
+  }
+}
+
+function renderQuizSummary() {
+  const { deck, correct, missed } = state.quiz;
+  state.quiz.active = false;
+  quizProgressBar.style.width = "100%";
+
+  const pct = deck.length ? Math.round((correct / deck.length) * 100) : 0;
+  quizFinalScore.textContent = `${correct} / ${deck.length} (${pct}%)`;
+
+  quizMissedList.textContent = "";
+  if (missed.length > 0) {
+    for (const entry of missed) {
+      const li = document.createElement("li");
+      li.textContent = `${entry.word} — ${entry.translation || ""}`;
+      quizMissedList.appendChild(li);
+    }
+    quizMissedSection.classList.remove("hidden");
+    quizRetryMissedBtn.classList.remove("hidden");
+  } else {
+    quizMissedSection.classList.add("hidden");
+    quizRetryMissedBtn.classList.add("hidden");
+  }
+
+  showQuizScreen("summary");
 }
 
 function applyFontSize(size, persist = false) {
@@ -549,6 +839,30 @@ clearAnalyzeBtn.addEventListener("click", () => {
   persistAnalyzeCards();
   renderAnalyzeList();
 });
+
+quizStartBtn.addEventListener("click", () => {
+  const countVal = quizCountSelect.value;
+  const pool =
+    countVal === "all"
+      ? state.savedEntries
+      : state.savedEntries.slice(0, Number(countVal));
+  startQuiz(pool, quizModeSelect.value);
+});
+
+quizRevealBtn.addEventListener("click", revealQuizAnswer);
+quizCheckBtn.addEventListener("click", checkClozeInput);
+quizAnswerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    checkClozeInput();
+  }
+});
+quizMissedBtn.addEventListener("click", () => gradeQuizCard(false));
+quizGotBtn.addEventListener("click", () => gradeQuizCard(true));
+quizRetryMissedBtn.addEventListener("click", () => {
+  startQuiz(state.quiz.missed, state.quiz.mode);
+});
+quizRestartBtn.addEventListener("click", syncQuizSetupView);
 
 exportJsonBtn.addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state.savedEntries, null, 2)], {
