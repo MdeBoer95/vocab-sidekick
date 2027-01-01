@@ -78,26 +78,18 @@ body {
   margin-bottom: 12px;
 }
 
-.brand-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  font-size: 1.14rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #f8fbfe;
-  text-shadow: 0 1px 5px rgba(10, 22, 36, 0.55);
-}
-
-.brand-mascot {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 2px 6px rgba(10, 22, 36, 0.35);
-  flex-shrink: 0;
+.greeting-text {
+  font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive;
+  font-size: 1.65rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #fcfdff;
+  text-shadow: 0 2px 8px rgba(10, 22, 36, 0.52);
+  padding-left: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-controls {

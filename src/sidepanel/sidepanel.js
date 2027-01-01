@@ -36,6 +36,7 @@ const state = {
 };
 
 // DOM elements
+const greetingTextEl = document.getElementById("greeting-text");
 const fontDecBtn = document.getElementById("font-dec-btn");
 const fontIncBtn = document.getElementById("font-inc-btn");
 const settingsToggleBtn = document.getElementById("settings-toggle-btn");
@@ -947,8 +948,41 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 // Initialize
+function extractFirstNameFromEmail(email) {
+  if (!email || typeof email !== "string") return "";
+  const localPart = email.split("@")[0] || "";
+  const firstToken = localPart
+    .split(/[._\-+\d]+/)
+    .find((part) => part.length >= 2 && /^[a-zA-Z]+$/.test(part));
+  if (!firstToken) return "";
+  return firstToken.charAt(0).toUpperCase() + firstToken.slice(1).toLowerCase();
+}
+
+async function loadGreeting() {
+  if (!greetingTextEl) return;
+  try {
+    const userInfo = await new Promise((resolve) => {
+      if (!chrome.identity?.getProfileUserInfo) {
+        resolve(null);
+        return;
+      }
+      chrome.identity.getProfileUserInfo({ accountStatus: "ANY" }, (info) => {
+        if (chrome.runtime.lastError) {
+          resolve(null);
+        } else {
+          resolve(info || null);
+        }
+      });
+    });
+    const firstName = extractFirstNameFromEmail(userInfo?.email);
+    greetingTextEl.textContent = firstName ? `Hello ${firstName}` : "Hello";
+  } catch {
+    greetingTextEl.textContent = "Hello";
+  }
+}
+
 async function init() {
-  await Promise.all([loadSettings(), refreshSavedEntries()]);
+  await Promise.all([loadSettings(), refreshSavedEntries(), loadGreeting()]);
 
   const sessionData = await chrome.storage.session.get([
     "pendingLookup",
