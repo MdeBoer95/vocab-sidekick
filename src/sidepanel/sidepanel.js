@@ -3,6 +3,8 @@ import { analyzeWord } from "../services/gemini.js";
 
 const SETTINGS_KEY = "vocab_settings";
 const FONT_SIZE_KEY = "vocab_font_size";
+const SESSION_CARDS_KEY = "analyzeCards";
+const MAX_SESSION_CARDS = 25;
 const DEFAULT_FONT_SIZE = 15.5;
 const MIN_FONT_SIZE = 12;
 const MAX_FONT_SIZE = 22;
@@ -10,14 +12,14 @@ const FONT_STEP = 1.5;
 
 const DEFAULT_SETTINGS = {
   apiKey: "",
-  nativeLanguage: "Spanish",
+  nativeLanguage: "German",
 };
 
 const state = {
   settings: { ...DEFAULT_SETTINGS },
   fontSize: DEFAULT_FONT_SIZE,
   savedEntries: [],
-  currentResult: null,
+  analyzeCards: [],
   lastLookupTimestamp: 0,
 };
 
@@ -37,27 +39,11 @@ const savedEmpty = document.getElementById("saved-empty");
 const savedList = document.getElementById("saved-list");
 const exportJsonBtn = document.getElementById("export-json-btn");
 
+const analyzeToolbar = document.getElementById("analyze-toolbar");
+const analyzeSummary = document.getElementById("analyze-summary");
+const clearAnalyzeBtn = document.getElementById("clear-analyze-btn");
 const analyzeEmpty = document.getElementById("analyze-empty");
-const analyzeLoading = document.getElementById("analyze-loading");
-const loadingText = document.getElementById("loading-text");
-const analyzeError = document.getElementById("analyze-error");
-const errorMessage = document.getElementById("error-message");
-const errorSettingsBtn = document.getElementById("error-settings-btn");
-
-const resultCard = document.getElementById("result-card");
-const resWord = document.getElementById("res-word");
-const resNaturalBadge = document.getElementById("res-natural-badge");
-const resRegister = document.getElementById("res-register");
-const resTranslationLabel = document.getElementById("res-translation-label");
-const resTranslation = document.getElementById("res-translation");
-const resAltBlock = document.getElementById("res-alt-block");
-const resAlt = document.getElementById("res-alt");
-const resNuance = document.getElementById("res-nuance");
-const resOtherMeaningsBlock = document.getElementById("res-other-meanings-block");
-const resOtherMeanings = document.getElementById("res-other-meanings");
-const resSentence = document.getElementById("res-sentence");
-const resSourceLink = document.getElementById("res-source-link");
-const saveVocabBtn = document.getElementById("save-vocab-btn");
+const analyzeList = document.getElementById("analyze-list");
 
 const settingsForm = document.getElementById("settings-form");
 const apiKeyInput = document.getElementById("api-key-input");
@@ -110,76 +96,224 @@ function renderHighlightedSentence(container, sentence, word) {
   if (after) container.appendChild(document.createTextNode(after));
 }
 
-function showAnalyzeState(view) {
-  analyzeEmpty.classList.toggle("hidden", view !== "empty");
-  analyzeLoading.classList.toggle("hidden", view !== "loading");
-  analyzeError.classList.toggle("hidden", view !== "error");
-  resultCard.classList.toggle("hidden", view !== "result");
+function persistAnalyzeCards() {
+  const toStore = state.analyzeCards
+    .filter((card) => card.status === "ready")
+    .slice(0, MAX_SESSION_CARDS);
+  chrome.storage.session.set({ [SESSION_CARDS_KEY]: toStore }).catch(() => {});
 }
 
-function renderAnalysisResult(lookup, analysis) {
-  state.currentResult = {
-    word: lookup.word,
-    sentence: lookup.sentence,
-    url: lookup.url || "",
-    title: lookup.title || "",
-    nativeLanguage: state.settings.nativeLanguage,
-    ...analysis,
-  };
+function removeAnalyzeCard(cardId) {
+  state.analyzeCards = state.analyzeCards.filter((card) => card.id !== cardId);
+  persistAnalyzeCards();
+  renderAnalyzeList();
+}
 
-  resWord.textContent = lookup.word;
+function createField(labelText) {
+  const div = document.createElement("div");
+  div.className = "field";
+  const label = document.createElement("span");
+  label.className = "field-label";
+  label.textContent = labelText;
+  div.appendChild(label);
+  return div;
+}
 
-  if (analysis.naturalInConvo) {
-    resNaturalBadge.textContent = "Natural in conversation";
-    resNaturalBadge.className = "pill pill-natural";
-  } else {
-    resNaturalBadge.textContent = "Formal / Journalistic";
-    resNaturalBadge.className = "pill pill-formal";
+function buildAnalyzeCardElement(card) {
+  const article = document.createElement("article");
+  article.className = "card";
+
+  const header = document.createElement("div");
+  header.className = "card-header";
+
+  const topRow = document.createElement("div");
+  topRow.className = "card-top-row";
+
+  const heading = document.createElement("h2");
+  heading.className = "word-heading";
+  heading.textContent = card.lookup.word;
+
+  const dismissBtn = document.createElement("button");
+  dismissBtn.type = "button";
+  dismissBtn.className = "dismiss-btn";
+  dismissBtn.title = "Dismiss card";
+  dismissBtn.setAttribute("aria-label", `Dismiss ${card.lookup.word}`);
+  dismissBtn.textContent = "×";
+  dismissBtn.addEventListener("click", () => removeAnalyzeCard(card.id));
+
+  topRow.appendChild(heading);
+  topRow.appendChild(dismissBtn);
+  header.appendChild(topRow);
+
+  if (card.status === "loading") {
+    article.appendChild(header);
+    const loading = document.createElement("div");
+    loading.className = "card-loading";
+    const spinner = document.createElement("div");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.textContent = `Analyzing "${card.lookup.word}"...`;
+    loading.appendChild(spinner);
+    loading.appendChild(text);
+    article.appendChild(loading);
+    return article;
   }
 
-  resRegister.textContent = analysis.register || "neutral";
-  resTranslationLabel.textContent = `Translation (${state.settings.nativeLanguage})`;
-  resTranslation.textContent = analysis.translation;
+  if (card.status === "error") {
+    article.appendChild(header);
+    const errBox = document.createElement("div");
+    errBox.className = "error-box";
+    errBox.setAttribute("role", "alert");
+    const msg = document.createElement("p");
+    msg.textContent = card.error || "Failed to analyze word.";
+    errBox.appendChild(msg);
+
+    if ((card.error || "").toLowerCase().includes("api key")) {
+      const settingsBtn = document.createElement("button");
+      settingsBtn.type = "button";
+      settingsBtn.className = "btn btn-secondary";
+      settingsBtn.textContent = "Open Settings";
+      settingsBtn.addEventListener("click", () => switchTab("settings"));
+      errBox.appendChild(settingsBtn);
+    }
+    article.appendChild(errBox);
+    return article;
+  }
+
+  const { analysis, lookup } = card;
+
+  const badges = document.createElement("div");
+  badges.className = "badges";
+  const natBadge = document.createElement("span");
+  if (analysis.naturalInConvo) {
+    natBadge.textContent = "Natural in conversation";
+    natBadge.className = "pill pill-natural";
+  } else {
+    natBadge.textContent = "Formal / Journalistic";
+    natBadge.className = "pill pill-formal";
+  }
+  const regBadge = document.createElement("span");
+  regBadge.className = "pill pill-neutral";
+  regBadge.textContent = analysis.register || "neutral";
+  badges.appendChild(natBadge);
+  badges.appendChild(regBadge);
+  header.appendChild(badges);
+  article.appendChild(header);
+
+  const transField = createField(
+    `Translation (${card.nativeLanguage || state.settings.nativeLanguage})`
+  );
+  const transText = document.createElement("p");
+  transText.className = "translation-text";
+  transText.textContent = analysis.translation;
+  transField.appendChild(transText);
+  article.appendChild(transField);
 
   const alt = (analysis.everydayAlternative || "").trim();
   if (alt && alt.toLowerCase() !== lookup.word.toLowerCase()) {
-    resAlt.textContent = alt;
-    resAltBlock.classList.remove("hidden");
-  } else {
-    resAltBlock.classList.add("hidden");
+    const altField = createField("Everyday alternative");
+    const altText = document.createElement("p");
+    altText.className = "alt-text";
+    altText.textContent = alt;
+    altField.appendChild(altText);
+    article.appendChild(altField);
   }
 
-  resNuance.textContent = analysis.nuance;
+  const nuanceField = createField("Nuance");
+  const nuanceText = document.createElement("p");
+  nuanceText.className = "body-text";
+  nuanceText.textContent = analysis.nuance;
+  nuanceField.appendChild(nuanceText);
+  article.appendChild(nuanceField);
 
-  resOtherMeanings.textContent = "";
   const otherMeanings = Array.isArray(analysis.otherMeanings)
     ? analysis.otherMeanings
     : [];
   if (otherMeanings.length > 0) {
+    const otherField = createField("Other meanings");
+    const ul = document.createElement("ul");
+    ul.className = "other-meanings-list";
     for (const meaning of otherMeanings) {
       const li = document.createElement("li");
       li.textContent = meaning;
-      resOtherMeanings.appendChild(li);
+      ul.appendChild(li);
     }
-    resOtherMeaningsBlock.classList.remove("hidden");
-  } else {
-    resOtherMeaningsBlock.classList.add("hidden");
+    otherField.appendChild(ul);
+    article.appendChild(otherField);
   }
 
-  renderHighlightedSentence(resSentence, lookup.sentence, lookup.word);
+  const contextField = createField("Context");
+  const quote = document.createElement("blockquote");
+  quote.className = "sentence-quote";
+  renderHighlightedSentence(quote, lookup.sentence, lookup.word);
+  contextField.appendChild(quote);
+
+  if (analysis.sentenceTranslation) {
+    const sentTrans = document.createElement("p");
+    sentTrans.className = "sentence-translation";
+    sentTrans.textContent = `DE: ${analysis.sentenceTranslation}`;
+    contextField.appendChild(sentTrans);
+  }
 
   if (lookup.url && isSafeHttpUrl(lookup.url)) {
-    resSourceLink.href = lookup.url;
-    resSourceLink.textContent = lookup.title || lookup.url;
-    resSourceLink.classList.remove("hidden");
-  } else {
-    resSourceLink.classList.add("hidden");
+    const link = document.createElement("a");
+    link.className = "source-link";
+    link.href = lookup.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = lookup.title || lookup.url;
+    contextField.appendChild(link);
   }
+  article.appendChild(contextField);
 
-  saveVocabBtn.disabled = false;
-  saveVocabBtn.textContent = "Save to Vocab";
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "btn btn-primary";
+  saveBtn.disabled = Boolean(card.saved);
+  saveBtn.textContent = card.saved ? "Saved" : "Save to Vocab";
 
-  showAnalyzeState("result");
+  saveBtn.addEventListener("click", async () => {
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+    try {
+      await vocabStore.save({
+        word: lookup.word,
+        sentence: lookup.sentence,
+        url: lookup.url || "",
+        title: lookup.title || "",
+        nativeLanguage: card.nativeLanguage || state.settings.nativeLanguage,
+        ...analysis,
+      });
+      card.saved = true;
+      persistAnalyzeCards();
+      await refreshSavedEntries();
+      saveBtn.textContent = "Saved";
+    } catch (err) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save to Vocab";
+      console.error("Failed to save word:", err);
+    }
+  });
+
+  actions.appendChild(saveBtn);
+  article.appendChild(actions);
+
+  return article;
+}
+
+function renderAnalyzeList() {
+  const count = state.analyzeCards.length;
+  analyzeToolbar.classList.toggle("hidden", count === 0);
+  analyzeEmpty.classList.toggle("hidden", count > 0);
+  analyzeSummary.textContent = `${count} ${count === 1 ? "word" : "words"}`;
+  analyzeList.textContent = "";
+
+  for (const card of state.analyzeCards) {
+    analyzeList.appendChild(buildAnalyzeCardElement(card));
+  }
 }
 
 async function handleLookup(lookup) {
@@ -192,27 +326,43 @@ async function handleLookup(lookup) {
   }
   state.lastLookupTimestamp = lookup.timestamp || Date.now();
 
+  const card = {
+    id: crypto.randomUUID(),
+    status: "loading",
+    lookup: {
+      word: lookup.word,
+      sentence: lookup.sentence || lookup.word,
+      url: lookup.url || "",
+      title: lookup.title || "",
+    },
+    nativeLanguage: state.settings.nativeLanguage,
+    analysis: null,
+    error: null,
+    saved: false,
+  };
+
+  state.analyzeCards.unshift(card);
   switchTab("analyze");
-  loadingText.textContent = `Analyzing "${lookup.word}"...`;
-  showAnalyzeState("loading");
+  renderAnalyzeList();
+
+  chrome.storage.session.remove("pendingLookup").catch(() => {});
 
   try {
     const analysis = await analyzeWord({
-      word: lookup.word,
-      sentence: lookup.sentence || lookup.word,
+      word: card.lookup.word,
+      sentence: card.lookup.sentence,
       apiKey: state.settings.apiKey,
-      nativeLanguage: state.settings.nativeLanguage,
+      nativeLanguage: card.nativeLanguage,
     });
-    renderAnalysisResult(lookup, analysis);
+    card.status = "ready";
+    card.analysis = analysis;
+    persistAnalyzeCards();
   } catch (err) {
-    const msg = err?.message || "Failed to analyze word.";
-    errorMessage.textContent = msg;
-    const isKeyError = msg.toLowerCase().includes("api key");
-    errorSettingsBtn.classList.toggle("hidden", !isKeyError);
-    showAnalyzeState("error");
-  } finally {
-    chrome.storage.session.remove("pendingLookup").catch(() => {});
+    card.status = "error";
+    card.error = err?.message || "Failed to analyze word.";
   }
+
+  renderAnalyzeList();
 }
 
 function renderSavedList() {
@@ -292,6 +442,13 @@ function renderSavedList() {
       sentEl.className = "saved-sentence";
       sentEl.textContent = `"${entry.sentence}"`;
       li.appendChild(sentEl);
+    }
+
+    if (entry.sentenceTranslation) {
+      const sentTransEl = document.createElement("p");
+      sentTransEl.className = "sentence-translation";
+      sentTransEl.textContent = `DE: ${entry.sentenceTranslation}`;
+      li.appendChild(sentTransEl);
     }
 
     const footer = document.createElement("div");
@@ -387,27 +544,10 @@ tabButtons.forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-errorSettingsBtn.addEventListener("click", () => switchTab("settings"));
-
-saveVocabBtn.addEventListener("click", async () => {
-  if (!state.currentResult) {
-    return;
-  }
-
-  saveVocabBtn.disabled = true;
-  saveVocabBtn.textContent = "Saving...";
-
-  try {
-    await vocabStore.save(state.currentResult);
-    await refreshSavedEntries();
-    saveVocabBtn.textContent = "Saved";
-  } catch (err) {
-    saveVocabBtn.disabled = false;
-    saveVocabBtn.textContent = "Save to Vocab";
-    errorMessage.textContent = err?.message || "Failed to save word.";
-    errorSettingsBtn.classList.add("hidden");
-    analyzeError.classList.remove("hidden");
-  }
+clearAnalyzeBtn.addEventListener("click", () => {
+  state.analyzeCards = [];
+  persistAnalyzeCards();
+  renderAnalyzeList();
 });
 
 exportJsonBtn.addEventListener("click", () => {
@@ -447,7 +587,16 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 async function init() {
   await Promise.all([loadSettings(), refreshSavedEntries()]);
 
-  const sessionData = await chrome.storage.session.get("pendingLookup");
+  const sessionData = await chrome.storage.session.get([
+    "pendingLookup",
+    SESSION_CARDS_KEY,
+  ]);
+
+  if (Array.isArray(sessionData[SESSION_CARDS_KEY])) {
+    state.analyzeCards = sessionData[SESSION_CARDS_KEY];
+    renderAnalyzeList();
+  }
+
   if (sessionData.pendingLookup) {
     await handleLookup(sessionData.pendingLookup);
   }

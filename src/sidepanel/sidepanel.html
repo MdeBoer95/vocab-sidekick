@@ -65,6 +65,13 @@
     <main class="content">
       <!-- Analyze View -->
       <section id="panel-analyze" class="tab-panel active" role="tabpanel">
+        <div id="analyze-toolbar" class="analyze-toolbar hidden">
+          <span id="analyze-summary" class="muted-text">0 words</span>
+          <button id="clear-analyze-btn" class="btn btn-secondary">
+            Clear all
+          </button>
+        </div>
+
         <div id="analyze-empty" class="empty-state">
           <p class="empty-title">No word selected yet</p>
           <p class="empty-hint">
@@ -73,64 +80,7 @@
           </p>
         </div>
 
-        <div id="analyze-loading" class="loading-state hidden">
-          <div class="spinner" aria-hidden="true"></div>
-          <p id="loading-text">Analyzing...</p>
-        </div>
-
-        <div id="analyze-error" class="error-box hidden" role="alert">
-          <p id="error-message"></p>
-          <button id="error-settings-btn" class="btn btn-secondary hidden">
-            Open Settings
-          </button>
-        </div>
-
-        <article id="result-card" class="card hidden">
-          <div class="card-header">
-            <h2 id="res-word" class="word-heading"></h2>
-            <div class="badges">
-              <span id="res-natural-badge" class="pill"></span>
-              <span id="res-register" class="pill pill-neutral"></span>
-            </div>
-          </div>
-
-          <div class="field">
-            <span id="res-translation-label" class="field-label">Translation</span>
-            <p id="res-translation" class="translation-text"></p>
-          </div>
-
-          <div id="res-alt-block" class="field hidden">
-            <span class="field-label">Everyday alternative</span>
-            <p id="res-alt" class="alt-text"></p>
-          </div>
-
-          <div class="field">
-            <span class="field-label">Nuance</span>
-            <p id="res-nuance" class="body-text"></p>
-          </div>
-
-          <div id="res-other-meanings-block" class="field hidden">
-            <span class="field-label">Other meanings</span>
-            <ul id="res-other-meanings" class="other-meanings-list"></ul>
-          </div>
-
-          <div class="field">
-            <span class="field-label">Context</span>
-            <blockquote id="res-sentence" class="sentence-quote"></blockquote>
-            <a
-              id="res-source-link"
-              class="source-link hidden"
-              target="_blank"
-              rel="noopener noreferrer"
-            ></a>
-          </div>
-
-          <div class="card-actions">
-            <button id="save-vocab-btn" class="btn btn-primary">
-              Save to Vocab
-            </button>
-          </div>
-        </article>
+        <div id="analyze-list" class="analyze-list"></div>
       </section>
 
       <!-- Saved View -->
