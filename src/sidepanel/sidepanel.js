@@ -18,7 +18,10 @@ const DEFAULT_SETTINGS = {
 const state = {
   settings: { ...DEFAULT_SETTINGS },
   fontSize: DEFAULT_FONT_SIZE,
+  activeTab: "analyze",
+  lastNonSettingsTab: "analyze",
   savedEntries: [],
+  expandedSavedIds: new Set(),
   analyzeCards: [],
   lastLookupTimestamp: 0,
   quiz: {
@@ -35,6 +38,7 @@ const state = {
 // DOM elements
 const fontDecBtn = document.getElementById("font-dec-btn");
 const fontIncBtn = document.getElementById("font-inc-btn");
+const settingsToggleBtn = document.getElementById("settings-toggle-btn");
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = {
   analyze: document.getElementById("panel-analyze"),
@@ -88,11 +92,20 @@ const nativeLangInput = document.getElementById("native-lang-input");
 const settingsStatus = document.getElementById("settings-status");
 
 function switchTab(tabName) {
+  state.activeTab = tabName;
+  if (tabName !== "settings") {
+    state.lastNonSettingsTab = tabName;
+  }
+
   tabButtons.forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-selected", String(isActive));
   });
+
+  const isSettings = tabName === "settings";
+  settingsToggleBtn.classList.toggle("active", isSettings);
+  settingsToggleBtn.setAttribute("aria-pressed", String(isSettings));
 
   Object.entries(tabPanels).forEach(([name, panel]) => {
     panel.classList.toggle("active", name === tabName);
@@ -158,6 +171,101 @@ function createField(labelText) {
   label.textContent = labelText;
   div.appendChild(label);
   return div;
+}
+
+function appendWordDetailFields(container, data) {
+  const {
+    word,
+    sentence,
+    url,
+    title,
+    nativeLanguage,
+    translation,
+    everydayAlternative,
+    nuance,
+    otherMeanings,
+    relevantExcerpt,
+    sentenceTranslation,
+  } = data;
+
+  const transField = createField(
+    `Translation (${nativeLanguage || state.settings.nativeLanguage})`
+  );
+  const transText = document.createElement("p");
+  transText.className = "translation-text";
+  transText.textContent = translation || "";
+  transField.appendChild(transText);
+  container.appendChild(transField);
+
+  const excerptText = (relevantExcerpt || sentence || "").trim();
+  if (excerptText || sentenceTranslation) {
+    const contextField = createField("In context");
+    const pair = document.createElement("div");
+    pair.className = "context-pair";
+
+    if (excerptText) {
+      const enEl = document.createElement("p");
+      enEl.className = "context-en";
+      renderHighlightedSentence(enEl, excerptText, word || "");
+      pair.appendChild(enEl);
+    }
+
+    if (sentenceTranslation) {
+      const deEl = document.createElement("p");
+      deEl.className = "context-de";
+      deEl.textContent = sentenceTranslation;
+      pair.appendChild(deEl);
+    }
+
+    contextField.appendChild(pair);
+    container.appendChild(contextField);
+  }
+
+  const alt = (everydayAlternative || "").trim();
+  if (alt && alt.toLowerCase() !== (word || "").toLowerCase()) {
+    const altField = createField("Everyday alternative");
+    const altText = document.createElement("p");
+    altText.className = "alt-text";
+    altText.textContent = alt;
+    altField.appendChild(altText);
+    container.appendChild(altField);
+  }
+
+  if (nuance) {
+    const nuanceField = createField("Nuance");
+    const nuanceText = document.createElement("p");
+    nuanceText.className = "body-text";
+    nuanceText.textContent = nuance;
+    nuanceField.appendChild(nuanceText);
+    container.appendChild(nuanceField);
+  }
+
+  const meanings = Array.isArray(otherMeanings) ? otherMeanings : [];
+  if (meanings.length > 0) {
+    const otherField = createField("Other meanings");
+    const ul = document.createElement("ul");
+    ul.className = "other-meanings-list";
+    for (const meaning of meanings) {
+      const li = document.createElement("li");
+      li.textContent = meaning;
+      ul.appendChild(li);
+    }
+    otherField.appendChild(ul);
+    container.appendChild(otherField);
+  }
+
+  if (url && isSafeHttpUrl(url)) {
+    const sourceWrap = document.createElement("div");
+    sourceWrap.className = "field";
+    const link = document.createElement("a");
+    link.className = "source-link";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = title || url;
+    sourceWrap.appendChild(link);
+    container.appendChild(sourceWrap);
+  }
 }
 
 function buildAnalyzeCardElement(card) {
@@ -242,71 +350,14 @@ function buildAnalyzeCardElement(card) {
   header.appendChild(badges);
   article.appendChild(header);
 
-  const transField = createField(
-    `Translation (${card.nativeLanguage || state.settings.nativeLanguage})`
-  );
-  const transText = document.createElement("p");
-  transText.className = "translation-text";
-  transText.textContent = analysis.translation;
-  transField.appendChild(transText);
-  article.appendChild(transField);
-
-  const alt = (analysis.everydayAlternative || "").trim();
-  if (alt && alt.toLowerCase() !== lookup.word.toLowerCase()) {
-    const altField = createField("Everyday alternative");
-    const altText = document.createElement("p");
-    altText.className = "alt-text";
-    altText.textContent = alt;
-    altField.appendChild(altText);
-    article.appendChild(altField);
-  }
-
-  const nuanceField = createField("Nuance");
-  const nuanceText = document.createElement("p");
-  nuanceText.className = "body-text";
-  nuanceText.textContent = analysis.nuance;
-  nuanceField.appendChild(nuanceText);
-  article.appendChild(nuanceField);
-
-  const otherMeanings = Array.isArray(analysis.otherMeanings)
-    ? analysis.otherMeanings
-    : [];
-  if (otherMeanings.length > 0) {
-    const otherField = createField("Other meanings");
-    const ul = document.createElement("ul");
-    ul.className = "other-meanings-list";
-    for (const meaning of otherMeanings) {
-      const li = document.createElement("li");
-      li.textContent = meaning;
-      ul.appendChild(li);
-    }
-    otherField.appendChild(ul);
-    article.appendChild(otherField);
-  }
-
-  const contextField = createField("Context");
-  const quote = document.createElement("blockquote");
-  quote.className = "sentence-quote";
-  renderHighlightedSentence(quote, lookup.sentence, lookup.word);
-  contextField.appendChild(quote);
-
-  if (analysis.sentenceTranslation) {
-    const sentTrans = document.createElement("p");
-    sentTrans.className = "sentence-translation";
-    sentTrans.textContent = `DE: ${analysis.sentenceTranslation}`;
-    contextField.appendChild(sentTrans);
-  }
-
-  if (lookup.url && isSafeHttpUrl(lookup.url)) {
-    const link = document.createElement("a");
-    link.className = "source-link";
-    link.href = lookup.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = lookup.title || lookup.url;
-    contextField.appendChild(link);
-  }
-  article.appendChild(contextField);
+  appendWordDetailFields(article, {
+    word: lookup.word,
+    sentence: lookup.sentence,
+    url: lookup.url,
+    title: lookup.title,
+    nativeLanguage: card.nativeLanguage || state.settings.nativeLanguage,
+    ...analysis,
+  });
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
@@ -417,6 +468,7 @@ function renderSavedList() {
   savedList.textContent = "";
 
   for (const entry of entries) {
+    const isExpanded = state.expandedSavedIds.has(entry.id);
     const li = document.createElement("li");
     li.className = "saved-item";
 
@@ -424,9 +476,17 @@ function renderSavedList() {
     top.className = "saved-item-top";
 
     const left = document.createElement("div");
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "saved-item-title-row";
+    const chevron = document.createElement("span");
+    chevron.className = "saved-chevron";
+    chevron.textContent = isExpanded ? "▾" : "▸";
     const wordEl = document.createElement("h3");
     wordEl.className = "saved-word";
     wordEl.textContent = entry.word;
+    titleRow.appendChild(chevron);
+    titleRow.appendChild(wordEl);
 
     const badges = document.createElement("div");
     badges.className = "badges";
@@ -434,7 +494,9 @@ function renderSavedList() {
     natPill.className = entry.naturalInConvo
       ? "pill pill-natural"
       : "pill pill-formal";
-    natPill.textContent = entry.naturalInConvo ? "Natural" : "Formal";
+    natPill.textContent = entry.naturalInConvo
+      ? "Natural in conversation"
+      : "Formal / Journalistic";
     badges.appendChild(natPill);
 
     if (entry.register) {
@@ -444,13 +506,15 @@ function renderSavedList() {
       badges.appendChild(regPill);
     }
 
-    left.appendChild(wordEl);
+    left.appendChild(titleRow);
     left.appendChild(badges);
 
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "btn btn-danger-ghost";
     deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", async () => {
+    deleteBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      state.expandedSavedIds.delete(entry.id);
       await vocabStore.remove(entry.id);
       await refreshSavedEntries();
     });
@@ -459,61 +523,40 @@ function renderSavedList() {
     top.appendChild(deleteBtn);
     li.appendChild(top);
 
-    const transEl = document.createElement("p");
-    transEl.className = "saved-translation";
-    transEl.textContent = entry.translation || "";
-    li.appendChild(transEl);
-
-    if (entry.everydayAlternative) {
-      const altEl = document.createElement("p");
-      altEl.className = "saved-alt";
-      altEl.textContent = `Everyday: ${entry.everydayAlternative}`;
-      li.appendChild(altEl);
-    }
-
-    if (Array.isArray(entry.otherMeanings) && entry.otherMeanings.length > 0) {
-      const otherEl = document.createElement("p");
-      otherEl.className = "saved-other-meanings";
-      otherEl.textContent = `Other meanings: ${entry.otherMeanings.join(" · ")}`;
-      li.appendChild(otherEl);
-    }
-
-    if (entry.sentence) {
-      const sentEl = document.createElement("p");
-      sentEl.className = "saved-sentence";
-      sentEl.textContent = `"${entry.sentence}"`;
-      li.appendChild(sentEl);
-    }
-
-    if (entry.sentenceTranslation) {
-      const sentTransEl = document.createElement("p");
-      sentTransEl.className = "sentence-translation";
-      sentTransEl.textContent = `DE: ${entry.sentenceTranslation}`;
-      li.appendChild(sentTransEl);
-    }
-
-    const footer = document.createElement("div");
-    footer.className = "saved-footer";
-
-    if (entry.url && isSafeHttpUrl(entry.url)) {
-      const link = document.createElement("a");
-      link.className = "source-link";
-      link.href = entry.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = entry.title || new URL(entry.url).hostname;
-      footer.appendChild(link);
+    if (!isExpanded) {
+      const transEl = document.createElement("p");
+      transEl.className = "saved-translation";
+      transEl.textContent = entry.translation || "";
+      li.appendChild(transEl);
     } else {
-      footer.appendChild(document.createElement("span"));
+      const details = document.createElement("div");
+      details.className = "saved-details";
+      appendWordDetailFields(details, entry);
+
+      if (entry.createdAt) {
+        const footer = document.createElement("div");
+        footer.className = "saved-footer";
+        const dateEl = document.createElement("span");
+        dateEl.textContent = `Saved ${new Date(entry.createdAt).toLocaleDateString()}`;
+        footer.appendChild(dateEl);
+        details.appendChild(footer);
+      }
+
+      li.appendChild(details);
     }
 
-    const dateEl = document.createElement("span");
-    dateEl.textContent = entry.createdAt
-      ? new Date(entry.createdAt).toLocaleDateString()
-      : "";
-    footer.appendChild(dateEl);
+    li.addEventListener("click", (event) => {
+      if (event.target.closest("a, button")) {
+        return;
+      }
+      if (state.expandedSavedIds.has(entry.id)) {
+        state.expandedSavedIds.delete(entry.id);
+      } else {
+        state.expandedSavedIds.add(entry.id);
+      }
+      renderSavedList();
+    });
 
-    li.appendChild(footer);
     savedList.appendChild(li);
   }
 }
@@ -812,6 +855,14 @@ fontDecBtn.addEventListener("click", () => {
 
 fontIncBtn.addEventListener("click", () => {
   applyFontSize(state.fontSize + FONT_STEP, true);
+});
+
+settingsToggleBtn.addEventListener("click", () => {
+  if (state.activeTab === "settings") {
+    switchTab(state.lastNonSettingsTab || "analyze");
+  } else {
+    switchTab("settings");
+  }
 });
 
 document.addEventListener("keydown", (event) => {

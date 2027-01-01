@@ -62,18 +62,25 @@ body {
   letter-spacing: -0.01em;
 }
 
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .font-controls {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.font-btn {
+.font-btn,
+.icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 26px;
-  height: 24px;
+  height: 26px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -83,12 +90,19 @@ body {
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.font-btn:hover:not(:disabled) {
+.font-btn:hover:not(:disabled),
+.icon-btn:hover:not(:disabled) {
   background: var(--bg);
   border-color: #cbd5e1;
+}
+
+.icon-btn.active {
+  background: #dbeafe;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .font-btn:disabled {
@@ -281,6 +295,37 @@ body {
 .dismiss-btn:hover {
   background: var(--neutral-bg);
   color: var(--text);
+}
+
+.context-pair {
+  background: var(--bg);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.context-en {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--text);
+}
+
+.context-en mark {
+  background: var(--mark-bg);
+  color: var(--text);
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.context-de {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 .sentence-translation {
@@ -493,6 +538,12 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.saved-item:hover {
+  border-color: #cbd5e1;
 }
 
 .saved-item-top {
@@ -500,7 +551,27 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+}
+
+.saved-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.saved-chevron {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  width: 12px;
+  flex-shrink: 0;
+}
+
+.saved-details {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
 
 .saved-word {

@@ -35,10 +35,15 @@ const RESPONSE_SCHEMA = {
       description:
         "Short list of other common meanings of this word (different from its meaning in this sentence) to avoid confusion with double meanings. Each item should be brief (a few words). Return an empty array if there are no other common meanings.",
     },
+    relevantExcerpt: {
+      type: "STRING",
+      description:
+        "The relevant part or clause of the original English sentence containing the highlighted word, omitting non-relevant parts with '...' if needed.",
+    },
     sentenceTranslation: {
       type: "STRING",
       description:
-        "Natural German translation of the relevant part or clause of the sentence containing the highlighted word.",
+        "Natural German translation of relevantExcerpt.",
     },
   },
   required: [
@@ -48,13 +53,14 @@ const RESPONSE_SCHEMA = {
     "everydayAlternative",
     "nuance",
     "otherMeanings",
+    "relevantExcerpt",
     "sentenceTranslation",
   ],
 };
 
 export async function analyzeWord({ word, sentence, apiKey, nativeLanguage }) {
   if (!apiKey || !apiKey.trim()) {
-    throw new Error("Missing Gemini API key. Add it in the Settings tab.");
+    throw new Error("Missing Gemini API key. Add it in Settings.");
   }
 
   const targetLanguage = (nativeLanguage || "German").trim();
@@ -71,7 +77,8 @@ export async function analyzeWord({ word, sentence, apiKey, nativeLanguage }) {
     "4. If it sounds formal, journalistic, or bookish, suggest a natural everyday spoken English alternative in everydayAlternative (otherwise return an empty string).",
     "5. Briefly explain the nuance and tone in 1-2 clear sentences.",
     `6. In otherMeanings, list up to 4 other common meanings of "${word}" (not the one used in this sentence), each as a very short phrase in ${targetLanguage} or simple English, so the learner isn't confused by double meanings. Return an empty array if it only has one common meaning.`,
-    `7. In sentenceTranslation, provide a natural German translation of the relevant part/clause of the sentence containing "${word}".`,
+    `7. In relevantExcerpt, extract the concise relevant part/clause of the original English sentence containing "${word}", omitting non-relevant parts with "..." if needed.`,
+    "8. In sentenceTranslation, provide a natural German translation of that exact relevantExcerpt.",
   ].join("\n");
 
   const response = await fetch(GEMINI_ENDPOINT, {
@@ -130,6 +137,7 @@ export async function analyzeWord({ word, sentence, apiKey, nativeLanguage }) {
     otherMeanings: Array.isArray(parsed.otherMeanings)
       ? parsed.otherMeanings.map((item) => String(item).trim()).filter(Boolean)
       : [],
+    relevantExcerpt: String(parsed.relevantExcerpt ?? "").trim(),
     sentenceTranslation: String(parsed.sentenceTranslation ?? "").trim(),
   };
 }
