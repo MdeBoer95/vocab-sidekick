@@ -1,33 +1,33 @@
 :root {
-  --bg: #f3f5ef;
-  --surface: #fcfdf9;
-  --surface-tint: #f4f7f0;
-  --border: #dce4d6;
-  --border-strong: #c4d2bc;
-  --text: #1c2b20;
-  --text-secondary: #394c3e;
-  --text-muted: #627567;
-  --primary: #2d6a4f;
-  --primary-hover: #1b4332;
-  --primary-soft: #e7f3eb;
-  --primary-ring: rgba(45, 106, 79, 0.22);
+  --bg: #f1f5f8;
+  --surface: #fbfdff;
+  --surface-tint: #f2f7fa;
+  --border: #d8e3ec;
+  --border-strong: #bcccd9;
+  --text: #162432;
+  --text-secondary: #35495c;
+  --text-muted: #607589;
+  --primary: #255b7a;
+  --primary-hover: #183d54;
+  --primary-soft: #e6f1f7;
+  --primary-ring: rgba(37, 91, 122, 0.22);
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
-  --natural-bg: #e7f5ec;
-  --natural-border: #a7d7b8;
-  --natural-text: #1b5e3a;
-  --formal-bg: #fdf6e3;
-  --formal-border: #ebd197;
-  --formal-text: #8a5610;
-  --neutral-bg: #edf1e8;
-  --neutral-border: #d7dfd0;
-  --neutral-text: #4a5d4f;
-  --mark-bg: #f8e596;
+  --natural-bg: #e6f5f1;
+  --natural-border: #9fd8c9;
+  --natural-text: #155c4c;
+  --formal-bg: #fef6e4;
+  --formal-border: #f0cf8b;
+  --formal-text: #8c530c;
+  --neutral-bg: #eaf0f5;
+  --neutral-border: #d3dfe9;
+  --neutral-text: #465c70;
+  --mark-bg: #fde68a;
   --radius: 15px;
   --radius-sm: 9px;
-  --shadow-sm: 0 1px 2px rgba(24, 42, 28, 0.06);
-  --shadow-card: 0 2px 4px rgba(24, 42, 28, 0.04), 0 8px 20px rgba(24, 42, 28, 0.06);
-  --shadow-card-hover: 0 5px 14px rgba(45, 106, 79, 0.11), 0 10px 24px rgba(24, 42, 28, 0.07);
+  --shadow-sm: 0 1px 2px rgba(20, 36, 52, 0.06);
+  --shadow-card: 0 2px 4px rgba(20, 36, 52, 0.04), 0 8px 20px rgba(20, 36, 52, 0.06);
+  --shadow-card-hover: 0 5px 14px rgba(37, 91, 122, 0.12), 0 10px 24px rgba(20, 36, 52, 0.07);
 }
 
 * {
@@ -46,8 +46,8 @@ body {
   line-height: 1.55;
   color: var(--text);
   background:
-    radial-gradient(circle at 90% 8%, rgba(196, 221, 195, 0.42) 0%, transparent 45%),
-    radial-gradient(circle at 8% 85%, rgba(235, 224, 196, 0.45) 0%, transparent 50%),
+    radial-gradient(circle at 92% 6%, rgba(253, 217, 152, 0.34) 0%, transparent 42%),
+    radial-gradient(circle at 10% 82%, rgba(186, 215, 232, 0.42) 0%, transparent 50%),
     var(--bg);
   -webkit-font-smoothing: antialiased;
 }
@@ -56,18 +56,18 @@ body {
   display: none !important;
 }
 
-/* Nature Hero Header & Frosted Segmented Tabs */
+/* Alpine Mountain Hero Header & Frosted Segmented Tabs */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
   background-image:
-    linear-gradient(180deg, rgba(20, 44, 31, 0.64) 0%, rgba(22, 48, 34, 0.8) 100%),
-    url("assets/forest-header.jpg");
+    linear-gradient(180deg, rgba(18, 34, 52, 0.56) 0%, rgba(18, 36, 54, 0.78) 100%),
+    url("assets/mountain-header.jpg");
   background-size: cover;
-  background-position: center 42%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 16px rgba(18, 38, 26, 0.16);
+  background-position: center 36%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 16px rgba(15, 30, 46, 0.2);
   padding: 13px 14px 12px;
 }
 
@@ -86,13 +86,13 @@ body {
   font-size: 1.14rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #f8faf5;
-  text-shadow: 0 1px 4px rgba(10, 24, 16, 0.45);
+  color: #f8fbfe;
+  text-shadow: 0 1px 5px rgba(10, 22, 36, 0.55);
 }
 
-.brand-leaf {
-  color: #b7e4c7;
-  filter: drop-shadow(0 1px 2px rgba(10, 24, 16, 0.35));
+.brand-peak {
+  color: #fcd34d;
+  filter: drop-shadow(0 1px 3px rgba(10, 22, 36, 0.45));
 }
 
 .header-controls {
@@ -174,10 +174,10 @@ body {
   display: flex;
   gap: 4px;
   padding: 3px;
-  background: rgba(16, 36, 25, 0.45);
+  background: rgba(15, 31, 48, 0.48);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
 }
 
@@ -280,11 +280,11 @@ body {
 .empty-state::before {
   content: "";
   display: block;
-  height: 148px;
+  height: 152px;
   margin: 0 -20px 16px;
   background:
-    linear-gradient(180deg, rgba(252, 253, 249, 0) 68%, rgba(252, 253, 249, 1) 100%),
-    url("assets/botanical-empty.jpg") center 58% / cover no-repeat;
+    linear-gradient(180deg, rgba(251, 253, 255, 0) 68%, rgba(251, 253, 255, 1) 100%),
+    url("assets/mountain-empty.jpg") center 46% / cover no-repeat;
 }
 
 .empty-title {
@@ -313,7 +313,7 @@ body {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid #d5e6d8;
+  border: 2.5px solid #d2e4ef;
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -416,7 +416,7 @@ body {
 
 .context-pair {
   background: var(--surface-tint);
-  border: 1px solid #dce6d6;
+  border: 1px solid #d6e3ee;
   border-left: 3.5px solid var(--primary);
   border-radius: 4px 10px 10px 4px;
   padding: 10px 12px;
@@ -444,7 +444,7 @@ body {
 .context-de {
   margin: 0;
   padding-top: 5px;
-  border-top: 1px dashed #cddac6;
+  border-top: 1px dashed #c5d6e4;
   font-size: 0.89rem;
   color: var(--text-secondary);
   font-style: italic;
@@ -537,7 +537,7 @@ body {
   padding: 3px 10px;
   border-radius: 8px;
   background: var(--primary-soft);
-  border: 1px solid #cce3d3;
+  border: 1px solid #c3dce9;
   font-size: 0.96rem;
   font-weight: 600;
   color: var(--primary);
@@ -628,15 +628,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+  background: linear-gradient(135deg, #255b7a 0%, #34779c 100%);
   color: #ffffff;
   width: 100%;
-  box-shadow: 0 2px 8px rgba(45, 106, 79, 0.28);
+  box-shadow: 0 2px 8px rgba(37, 91, 122, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
-  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.34);
+  background: linear-gradient(135deg, #183d54 0%, #255b7a 100%);
+  box-shadow: 0 4px 12px rgba(24, 61, 84, 0.34);
 }
 
 .btn-secondary {
@@ -701,7 +701,7 @@ body {
 }
 
 .saved-item:hover {
-  border-color: #a7c9b0;
+  border-color: #9dc2d6;
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -839,7 +839,7 @@ body {
   text-align: center;
 }
 
-/* Quiz with Alpine Meadow Banner */
+/* Quiz with Alpine Summit Trail Banner */
 .quiz-setup,
 .quiz-summary {
   display: flex;
@@ -852,11 +852,11 @@ body {
 .quiz-summary::before {
   content: "";
   display: block;
-  height: 118px;
+  height: 122px;
   margin: -16px -16px 2px;
   background:
-    linear-gradient(180deg, rgba(252, 253, 249, 0) 62%, rgba(252, 253, 249, 1) 100%),
-    url("assets/meadow-quiz.jpg") center 55% / cover no-repeat;
+    linear-gradient(180deg, rgba(251, 253, 255, 0) 62%, rgba(251, 253, 255, 1) 100%),
+    url("assets/mountain-quiz.jpg") center 48% / cover no-repeat;
 }
 
 .quiz-title {
@@ -877,7 +877,7 @@ body {
 .progress-track {
   width: 100%;
   height: 7px;
-  background: #dde5d8;
+  background: #d7e3ec;
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 14px;
@@ -886,7 +886,7 @@ body {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #2d6a4f 0%, #52b788 100%);
+  background: linear-gradient(90deg, #255b7a 0%, #e09f3e 100%);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
