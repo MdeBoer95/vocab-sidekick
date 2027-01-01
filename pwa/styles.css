@@ -7,10 +7,10 @@
   --text: #2a1e16;
   --text-secondary: #4e3b2e;
   --text-muted: #7c6756;
-  --primary: #7c5230;
-  --primary-hover: #5c3a1f;
-  --primary-soft: #f3e8d8;
-  --primary-ring: rgba(124, 82, 48, 0.22);
+  --primary: #946b42;
+  --primary-hover: #75512e;
+  --primary-soft: #f4eadc;
+  --primary-ring: rgba(148, 107, 66, 0.22);
   --danger: #b43628;
   --danger-bg: #fdf1ef;
   --natural-bg: #eaf1e6;
@@ -59,8 +59,13 @@ body {
   top: 0;
   z-index: 20;
   padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
-  background: linear-gradient(180deg, #eee4d4 0%, #e7dac6 100%);
+  background-image:
+    linear-gradient(180deg, rgba(246, 239, 227, 0.68) 0%, rgba(236, 224, 204, 0.82) 100%),
+    url("./assets/cafe-header.jpg");
+  background-size: cover;
+  background-position: center 62%;
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 3px 12px rgba(72, 52, 34, 0.08);
 }
 
 .header-inner {
@@ -157,11 +162,23 @@ body {
 
 .empty-state {
   text-align: center;
-  padding: 36px 20px;
+  padding: 0 20px 26px;
   background: var(--surface);
-  border: 1.5px dashed var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
   color: var(--text-muted);
+}
+
+.empty-state::before {
+  content: "";
+  display: block;
+  height: 158px;
+  margin: 0 -20px 18px;
+  background:
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 66%, rgba(253, 250, 245, 1) 100%),
+    url("./assets/cafe-empty.jpg") center 50% / cover no-repeat;
 }
 
 .empty-title {
@@ -184,6 +201,18 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow: hidden;
+}
+
+.quiz-setup::before,
+.quiz-summary::before {
+  content: "";
+  display: block;
+  height: 136px;
+  margin: -18px -18px 2px;
+  background:
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 62%, rgba(253, 250, 245, 1) 100%),
+    url("./assets/cafe-quiz.jpg") center 50% / cover no-repeat;
 }
 
 .quiz-title,

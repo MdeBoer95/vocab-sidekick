@@ -7,10 +7,10 @@
   --text: #2a1e16;
   --text-secondary: #4e3b2e;
   --text-muted: #7c6756;
-  --primary: #7c5230;
-  --primary-hover: #5c3a1f;
-  --primary-soft: #f3e8d8;
-  --primary-ring: rgba(124, 82, 48, 0.22);
+  --primary: #946b42;
+  --primary-hover: #75512e;
+  --primary-soft: #f4eadc;
+  --primary-ring: rgba(148, 107, 66, 0.22);
   --danger: #b43628;
   --danger-bg: #fdf1ef;
   --natural-bg: #eaf1e6;
@@ -56,13 +56,18 @@ body {
   display: none !important;
 }
 
-/* Clean Warm Beige Coffee Header */
+/* Warm Beige Morning Coffee Header */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: linear-gradient(180deg, #eee4d4 0%, #e7dac6 100%);
-  border-bottom: 1px solid var(--border);
+  background-image:
+    linear-gradient(180deg, rgba(246, 239, 227, 0.68) 0%, rgba(236, 224, 204, 0.82) 100%),
+    url("assets/cafe-header.jpg");
+  background-size: cover;
+  background-position: center 62%;
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 3px 12px rgba(72, 52, 34, 0.08);
   padding: 13px 14px 12px;
 }
 
@@ -172,7 +177,10 @@ body {
   display: flex;
   gap: 4px;
   padding: 3px;
-  background: #ddd0bc;
+  background: rgba(218, 202, 178, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(168, 144, 114, 0.35);
   border-radius: 10px;
 }
 
@@ -263,11 +271,23 @@ body {
 /* Empty & Loading States */
 .empty-state {
   text-align: center;
-  padding: 34px 20px;
+  padding: 0 20px 24px;
   color: var(--text-muted);
   background: var(--surface);
-  border: 1.5px dashed var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: "";
+  display: block;
+  height: 152px;
+  margin: 0 -20px 16px;
+  background:
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 68%, rgba(253, 250, 245, 1) 100%),
+    url("assets/cafe-empty.jpg") center 50% / cover no-repeat;
 }
 
 .empty-title {
@@ -822,12 +842,24 @@ body {
   text-align: center;
 }
 
-/* Quiz */
+/* Quiz with Cozy Café Window Banner */
 .quiz-setup,
 .quiz-summary {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow: hidden;
+}
+
+.quiz-setup::before,
+.quiz-summary::before {
+  content: "";
+  display: block;
+  height: 122px;
+  margin: -16px -16px 2px;
+  background:
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 62%, rgba(253, 250, 245, 1) 100%),
+    url("assets/cafe-quiz.jpg") center 50% / cover no-repeat;
 }
 
 .quiz-title {
