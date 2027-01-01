@@ -379,10 +379,8 @@ function buildAnalyzeCardElement(card) {
         nativeLanguage: card.nativeLanguage || state.settings.nativeLanguage,
         ...analysis,
       });
-      card.saved = true;
-      persistAnalyzeCards();
       await refreshSavedEntries();
-      saveBtn.textContent = "Saved";
+      removeAnalyzeCard(card.id);
     } catch (err) {
       saveBtn.disabled = false;
       saveBtn.textContent = "Save to Vocab";
