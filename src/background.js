@@ -35,11 +35,34 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
   (async () => {
     let payload = fallback;
+    const frameOpts =
+      typeof info.frameId === "number" ? { frameId: info.frameId } : undefined;
+
+    async function requestContext() {
+      return chrome.tabs.sendMessage(
+        tab.id,
+        { type: "GET_SELECTION_CONTEXT" },
+        frameOpts
+      );
+    }
 
     try {
-      const response = await chrome.tabs.sendMessage(tab.id, {
-        type: "GET_SELECTION_CONTEXT",
-      });
+      let response;
+      try {
+        response = await requestContext();
+      } catch {
+        // Content script may not be injected yet (e.g. tab opened before extension reload).
+        const target =
+          typeof info.frameId === "number"
+            ? { tabId: tab.id, frameIds: [info.frameId] }
+            : { tabId: tab.id };
+        await chrome.scripting.executeScript({
+          target,
+          files: ["src/content.js"],
+        });
+        response = await requestContext();
+      }
+
       if (response && response.word) {
         payload = {
           word: response.word.trim(),
@@ -49,7 +72,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         };
       }
     } catch {
-      // Content script unavailable (e.g. chrome:// page or tab loaded before install); use fallback.
+      // Restricted page (e.g. chrome:// or Chrome Web Store); use fallback.
     }
 
     if (!payload.word) {
