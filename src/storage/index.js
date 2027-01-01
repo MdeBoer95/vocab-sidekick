@@ -1,6 +1,10 @@
 import { chromeAdapter } from "./chromeAdapter.js";
+import { createSupabaseAdapter } from "./supabaseAdapter.js";
+import { SUPABASE_CONFIG, isSupabaseConfigured } from "../config/supabase.js";
 // import { createApiAdapter } from "./apiAdapter.js";
 
-// Swap to a REST backend in one line:
-// export const vocabStore = createApiAdapter({ baseUrl: "https://api.example.com", authToken: "YOUR_TOKEN" });
-export const vocabStore = chromeAdapter;
+// Automatically uses Supabase once credentials are filled in src/config/supabase.js;
+// otherwise falls back to chrome.storage.local.
+export const vocabStore = isSupabaseConfigured(SUPABASE_CONFIG)
+  ? createSupabaseAdapter(SUPABASE_CONFIG)
+  : chromeAdapter;

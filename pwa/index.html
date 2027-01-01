@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2c1f17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vocab Sidekick" />
+    <title>Vocab Sidekick — Study</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="pwa-header">
+      <div class="header-inner">
+        <div class="greeting-row">
+          <svg
+            class="coffee-icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+            <line x1="6" y1="2" x2="6" y2="4"></line>
+            <line x1="10" y1="2" x2="10" y2="4"></line>
+            <line x1="14" y1="2" x2="14" y2="4"></line>
+          </svg>
+          <span id="pwa-greeting" class="greeting-text">Hello</span>
+        </div>
+        <button id="sync-btn" class="sync-pill" type="button" title="Refresh vocabulary">
+          <span id="sync-dot" class="sync-dot"></span>
+          <span id="sync-label">Demo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="pwa-main">
+      <!-- Study / Quiz View -->
+      <section id="view-study" class="view active">
+        <div id="study-empty" class="empty-state hidden">
+          <p class="empty-title">No vocabulary to study yet</p>
+          <p id="study-empty-hint" class="empty-hint">
+            Save words from the Chrome extension or sign in under Account to sync your list.
+          </p>
+        </div>
+
+        <div id="study-setup" class="card quiz-setup hidden">
+          <h1 class="quiz-title">Morning study session</h1>
+          <p id="study-available-text" class="muted-text"></p>
+
+          <div class="form-group">
+            <label for="study-count-select" class="field-label">Words to practice</label>
+            <select id="study-count-select" class="select-input">
+              <option value="5">Most recent 5</option>
+              <option value="10" selected>Most recent 10</option>
+              <option value="20">Most recent 20</option>
+              <option value="all">All saved words</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="study-mode-select" class="field-label">Quiz mode</label>
+            <select id="study-mode-select" class="select-input">
+              <option value="recall" selected>Flashcard (Word → Meaning)</option>
+              <option value="cloze">Fill in the blank (Context → Word)</option>
+            </select>
+          </div>
+
+          <button id="study-start-btn" type="button" class="btn btn-primary">
+            Start Session
+          </button>
+        </div>
+
+        <div id="study-active" class="hidden">
+          <div class="quiz-progress-row">
+            <span id="study-progress-text" class="muted-text"></span>
+            <span id="study-score-text" class="muted-text"></span>
+          </div>
+          <div class="progress-track">
+            <div id="study-progress-bar" class="progress-fill"></div>
+          </div>
+
+          <article class="card quiz-card">
+            <div id="study-prompt-area"></div>
+
+            <div id="study-cloze-row" class="quiz-input-row hidden">
+              <input
+                id="study-answer-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                placeholder="Type the English word..."
+              />
+              <button id="study-check-btn" type="button" class="btn btn-secondary">
+                Check
+              </button>
+            </div>
+
+            <p id="study-feedback" class="quiz-feedback hidden"></p>
+            <div id="study-answer-area" class="quiz-answer-area hidden"></div>
+
+            <div class="card-actions">
+              <button id="study-reveal-btn" type="button" class="btn btn-primary">
+                Reveal Answer
+              </button>
+              <div id="study-grade-actions" class="quiz-grade-actions hidden">
+                <button id="study-missed-btn" type="button" class="btn btn-missed">
+                  Still learning
+                </button>
+                <button id="study-got-btn" type="button" class="btn btn-got">
+                  Got it
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div id="study-summary" class="card quiz-summary hidden">
+          <h2 class="quiz-title">Session complete</h2>
+          <p id="study-final-score" class="quiz-final-score"></p>
+          <div id="study-missed-section" class="field hidden">
+            <span class="field-label">Review missed words</span>
+            <ul id="study-missed-list" class="quiz-missed-list"></ul>
+          </div>
+          <div class="quiz-summary-actions">
+            <button id="study-retry-btn" type="button" class="btn btn-primary hidden">
+              Retry Missed
+            </button>
+            <button id="study-restart-btn" type="button" class="btn btn-secondary">
+              New Session
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vocab Library View -->
+      <section id="view-vocab" class="view">
+        <div class="search-bar">
+          <input
+            id="vocab-search"
+            type="search"
+            placeholder="Search saved words or translations..."
+            aria-label="Search saved words"
+          />
+        </div>
+
+        <div id="vocab-empty" class="empty-state hidden">
+          <p class="empty-title">No matching words</p>
+          <p class="empty-hint">
+            Words saved in your Chrome extension will appear here once synced with Supabase.
+          </p>
+        </div>
+
+        <ul id="vocab-list" class="saved-list"></ul>
+      </section>
+
+      <!-- Account / Supabase Sync View -->
+      <section id="view-account" class="view">
+        <div id="supabase-placeholder-banner" class="notice-card hidden">
+          <strong>Supabase placeholders active (Demo Mode)</strong>
+          <p>
+            You are viewing sample vocabulary locally. When you're ready to sync with your Chrome extension,
+            add your Supabase URL &amp; anon key in <code>pwa/config.js</code> and <code>src/config/supabase.js</code>.
+          </p>
+        </div>
+
+        <div id="account-signed-out" class="card account-card">
+          <h2 class="section-heading">Sign in to sync</h2>
+          <p class="muted-text">
+            Use the same Supabase account as your Chrome extension to study your saved words on mobile.
+          </p>
+          <form id="auth-form" class="auth-form">
+            <div class="form-group">
+              <label for="auth-email" class="field-label">Email</label>
+              <input
+                id="auth-email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="auth-password" class="field-label">Password</label>
+              <input
+                id="auth-password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            <div class="auth-actions">
+              <button type="submit" class="btn btn-primary">Sign In</button>
+              <button id="auth-signup-btn" type="button" class="btn btn-secondary">
+                Create Account
+              </button>
+            </div>
+            <p id="auth-status" class="status-text" role="status"></p>
+          </form>
+        </div>
+
+        <div id="account-signed-in" class="card account-card hidden">
+          <h2 class="section-heading">Connected to Supabase</h2>
+          <p id="account-email" class="body-text"></p>
+          <div class="auth-actions">
+            <button id="account-refresh-btn" type="button" class="btn btn-primary">
+              Sync Now
+            </button>
+            <button id="account-signout-btn" type="button" class="btn btn-secondary">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" type="button" data-view="study">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span>Study</span>
+      </button>
+      <button class="nav-btn" type="button" data-view="vocab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+        </svg>
+        <span>Vocab <em id="nav-vocab-count" class="nav-badge">0</em></span>
+      </button>
+      <button class="nav-btn" type="button" data-view="account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Account</span>
+      </button>
+    </nav>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

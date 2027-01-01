@@ -1,33 +1,33 @@
 :root {
-  --bg: #f1f5f8;
-  --surface: #fbfdff;
-  --surface-tint: #f2f7fa;
-  --border: #d8e3ec;
-  --border-strong: #bcccd9;
-  --text: #162432;
-  --text-secondary: #35495c;
-  --text-muted: #607589;
-  --primary: #255b7a;
-  --primary-hover: #183d54;
-  --primary-soft: #e6f1f7;
-  --primary-ring: rgba(37, 91, 122, 0.22);
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --natural-bg: #e6f5f1;
-  --natural-border: #9fd8c9;
-  --natural-text: #155c4c;
-  --formal-bg: #fef6e4;
-  --formal-border: #f0cf8b;
-  --formal-text: #8c530c;
-  --neutral-bg: #eaf0f5;
-  --neutral-border: #d3dfe9;
-  --neutral-text: #465c70;
-  --mark-bg: #fde68a;
+  --bg: #f5efe6;
+  --surface: #fdfaf5;
+  --surface-tint: #f6efe3;
+  --border: #e4d7c5;
+  --border-strong: #cfbda5;
+  --text: #2a1e16;
+  --text-secondary: #4e3b2e;
+  --text-muted: #7c6756;
+  --primary: #7c5230;
+  --primary-hover: #5c3a1f;
+  --primary-soft: #f3e8d8;
+  --primary-ring: rgba(124, 82, 48, 0.22);
+  --danger: #b43628;
+  --danger-bg: #fdf1ef;
+  --natural-bg: #eaf1e6;
+  --natural-border: #b8cfb0;
+  --natural-text: #355233;
+  --formal-bg: #fbf2dd;
+  --formal-border: #e5c687;
+  --formal-text: #855616;
+  --neutral-bg: #efe7da;
+  --neutral-border: #ded1be;
+  --neutral-text: #5d4a3a;
+  --mark-bg: #f6df9b;
   --radius: 15px;
   --radius-sm: 9px;
-  --shadow-sm: 0 1px 2px rgba(20, 36, 52, 0.06);
-  --shadow-card: 0 2px 4px rgba(20, 36, 52, 0.04), 0 8px 20px rgba(20, 36, 52, 0.06);
-  --shadow-card-hover: 0 5px 14px rgba(37, 91, 122, 0.12), 0 10px 24px rgba(20, 36, 52, 0.07);
+  --shadow-sm: 0 1px 2px rgba(42, 30, 22, 0.06);
+  --shadow-card: 0 2px 4px rgba(42, 30, 22, 0.04), 0 8px 20px rgba(42, 30, 22, 0.06);
+  --shadow-card-hover: 0 5px 14px rgba(124, 82, 48, 0.12), 0 10px 24px rgba(42, 30, 22, 0.07);
 }
 
 * {
@@ -46,8 +46,8 @@ body {
   line-height: 1.55;
   color: var(--text);
   background:
-    radial-gradient(circle at 92% 6%, rgba(253, 217, 152, 0.34) 0%, transparent 42%),
-    radial-gradient(circle at 10% 82%, rgba(186, 215, 232, 0.42) 0%, transparent 50%),
+    radial-gradient(circle at 90% 8%, rgba(235, 207, 165, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 8% 85%, rgba(209, 217, 196, 0.34) 0%, transparent 50%),
     var(--bg);
   -webkit-font-smoothing: antialiased;
 }
@@ -56,18 +56,18 @@ body {
   display: none !important;
 }
 
-/* Alpine Mountain Hero Header & Frosted Segmented Tabs */
+/* Morning Coffee & Newspaper Hero Header */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
   background-image:
-    linear-gradient(180deg, rgba(18, 34, 52, 0.56) 0%, rgba(18, 36, 54, 0.78) 100%),
-    url("assets/mountain-header.jpg");
+    linear-gradient(180deg, rgba(44, 29, 19, 0.62) 0%, rgba(40, 26, 17, 0.8) 100%),
+    url("assets/cafe-header.jpg");
   background-size: cover;
-  background-position: center 36%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 4px 16px rgba(15, 30, 46, 0.2);
+  background-position: center 54%;
+  border-bottom: 1px solid rgba(255, 245, 230, 0.18);
+  box-shadow: 0 4px 16px rgba(34, 22, 14, 0.22);
   padding: 13px 14px 12px;
 }
 
@@ -75,18 +75,31 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
+.greeting-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coffee-icon {
+  color: #f3d299;
+  filter: drop-shadow(0 1px 3px rgba(24, 14, 8, 0.5));
+  flex-shrink: 0;
+}
+
 .greeting-text {
-  font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive;
-  font-size: 1.65rem;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: 0.01em;
-  color: #fcfdff;
-  text-shadow: 0 2px 8px rgba(10, 22, 36, 0.52);
-  padding-left: 2px;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #fdf8f0;
+  text-shadow: 0 1px 5px rgba(24, 14, 8, 0.55);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -171,10 +184,10 @@ body {
   display: flex;
   gap: 4px;
   padding: 3px;
-  background: rgba(15, 31, 48, 0.48);
+  background: rgba(34, 22, 14, 0.48);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 245, 230, 0.18);
   border-radius: 10px;
 }
 
@@ -280,8 +293,8 @@ body {
   height: 152px;
   margin: 0 -20px 16px;
   background:
-    linear-gradient(180deg, rgba(251, 253, 255, 0) 68%, rgba(251, 253, 255, 1) 100%),
-    url("assets/mountain-empty.jpg") center 46% / cover no-repeat;
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 68%, rgba(253, 250, 245, 1) 100%),
+    url("assets/cafe-empty.jpg") center 50% / cover no-repeat;
 }
 
 .empty-title {
@@ -310,7 +323,7 @@ body {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid #d2e4ef;
+  border: 2.5px solid #e6d8c5;
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -413,7 +426,7 @@ body {
 
 .context-pair {
   background: var(--surface-tint);
-  border: 1px solid #d6e3ee;
+  border: 1px solid #e6d8c6;
   border-left: 3.5px solid var(--primary);
   border-radius: 4px 10px 10px 4px;
   padding: 10px 12px;
@@ -435,13 +448,13 @@ body {
   padding: 1px 4px;
   border-radius: 4px;
   font-weight: 700;
-  box-shadow: inset 0 -1px 0 rgba(180, 128, 12, 0.32);
+  box-shadow: inset 0 -1px 0 rgba(168, 118, 22, 0.34);
 }
 
 .context-de {
   margin: 0;
   padding-top: 5px;
-  border-top: 1px dashed #c5d6e4;
+  border-top: 1px dashed #d8c7b0;
   font-size: 0.89rem;
   color: var(--text-secondary);
   font-style: italic;
@@ -534,7 +547,7 @@ body {
   padding: 3px 10px;
   border-radius: 8px;
   background: var(--primary-soft);
-  border: 1px solid #c3dce9;
+  border: 1px solid #dfd0b8;
   font-size: 0.96rem;
   font-weight: 600;
   color: var(--primary);
@@ -625,15 +638,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #255b7a 0%, #34779c 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #7c5230 0%, #9b6b43 100%);
+  color: #fffdf9;
   width: 100%;
-  box-shadow: 0 2px 8px rgba(37, 91, 122, 0.28);
+  box-shadow: 0 2px 8px rgba(124, 82, 48, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #183d54 0%, #255b7a 100%);
-  box-shadow: 0 4px 12px rgba(24, 61, 84, 0.34);
+  background: linear-gradient(135deg, #5c3a1f 0%, #7c5230 100%);
+  box-shadow: 0 4px 12px rgba(92, 58, 31, 0.34);
 }
 
 .btn-secondary {
@@ -698,7 +711,7 @@ body {
 }
 
 .saved-item:hover {
-  border-color: #9dc2d6;
+  border-color: #c8ad8d;
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -836,7 +849,7 @@ body {
   text-align: center;
 }
 
-/* Quiz with Alpine Summit Trail Banner */
+/* Quiz with Cozy Café Window Banner */
 .quiz-setup,
 .quiz-summary {
   display: flex;
@@ -852,8 +865,8 @@ body {
   height: 122px;
   margin: -16px -16px 2px;
   background:
-    linear-gradient(180deg, rgba(251, 253, 255, 0) 62%, rgba(251, 253, 255, 1) 100%),
-    url("assets/mountain-quiz.jpg") center 48% / cover no-repeat;
+    linear-gradient(180deg, rgba(253, 250, 245, 0) 62%, rgba(253, 250, 245, 1) 100%),
+    url("assets/cafe-quiz.jpg") center 50% / cover no-repeat;
 }
 
 .quiz-title {
@@ -874,7 +887,7 @@ body {
 .progress-track {
   width: 100%;
   height: 7px;
-  background: #d7e3ec;
+  background: #e5d8c7;
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 14px;
@@ -883,7 +896,7 @@ body {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #255b7a 0%, #e09f3e 100%);
+  background: linear-gradient(90deg, #7c5230 0%, #587a52 100%);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
