@@ -30,6 +30,9 @@ create index if not exists vocab_entries_user_due_idx
 
 alter table public.vocab_entries enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.vocab_entries to authenticated;
+
 create policy "Users can view their own vocab"
   on public.vocab_entries
   for select
