@@ -1,33 +1,33 @@
 :root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-tint: #f8f9fe;
-  --border: #e5e7f0;
-  --border-strong: #d1d5e6;
-  --text: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: #eef2ff;
-  --primary-ring: rgba(79, 70, 229, 0.22);
-  --danger: #dc2626;
+  --bg: #f3f5ef;
+  --surface: #fcfdf9;
+  --surface-tint: #f4f7f0;
+  --border: #dce4d6;
+  --border-strong: #c4d2bc;
+  --text: #1c2b20;
+  --text-secondary: #394c3e;
+  --text-muted: #627567;
+  --primary: #2d6a4f;
+  --primary-hover: #1b4332;
+  --primary-soft: #e7f3eb;
+  --primary-ring: rgba(45, 106, 79, 0.22);
+  --danger: #b91c1c;
   --danger-bg: #fef2f2;
-  --natural-bg: #ecfdf5;
-  --natural-border: #a7f3d0;
-  --natural-text: #065f46;
-  --formal-bg: #fffbeb;
-  --formal-border: #fde68a;
-  --formal-text: #92400e;
-  --neutral-bg: #f1f5f9;
-  --neutral-border: #e2e8f0;
-  --neutral-text: #475569;
-  --mark-bg: #fef08a;
-  --radius: 14px;
+  --natural-bg: #e7f5ec;
+  --natural-border: #a7d7b8;
+  --natural-text: #1b5e3a;
+  --formal-bg: #fdf6e3;
+  --formal-border: #ebd197;
+  --formal-text: #8a5610;
+  --neutral-bg: #edf1e8;
+  --neutral-border: #d7dfd0;
+  --neutral-text: #4a5d4f;
+  --mark-bg: #f8e596;
+  --radius: 15px;
   --radius-sm: 9px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.05);
-  --shadow-card-hover: 0 4px 12px rgba(79, 70, 229, 0.08), 0 10px 24px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 1px 2px rgba(24, 42, 28, 0.06);
+  --shadow-card: 0 2px 4px rgba(24, 42, 28, 0.04), 0 8px 20px rgba(24, 42, 28, 0.06);
+  --shadow-card-hover: 0 5px 14px rgba(45, 106, 79, 0.11), 0 10px 24px rgba(24, 42, 28, 0.07);
 }
 
 * {
@@ -45,7 +45,10 @@ body {
   font-size: 1rem;
   line-height: 1.55;
   color: var(--text);
-  background: radial-gradient(circle at top right, #eef2ff 0%, var(--bg) 42%, #f8fafc 100%);
+  background:
+    radial-gradient(circle at 90% 8%, rgba(196, 221, 195, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 8% 85%, rgba(235, 224, 196, 0.45) 0%, transparent 50%),
+    var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -53,33 +56,43 @@ body {
   display: none !important;
 }
 
-/* Header & Segmented Tabs */
+/* Nature Hero Header & Frosted Segmented Tabs */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 14px 12px;
+  background-image:
+    linear-gradient(180deg, rgba(20, 44, 31, 0.64) 0%, rgba(22, 48, 34, 0.8) 100%),
+    url("assets/forest-header.jpg");
+  background-size: cover;
+  background-position: center 42%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 16px rgba(18, 38, 26, 0.16);
+  padding: 13px 14px 12px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 11px;
+  margin-bottom: 12px;
 }
 
 .brand-title {
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #312e81 0%, #4f46e5 65%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.14rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f8faf5;
+  text-shadow: 0 1px 4px rgba(10, 24, 16, 0.45);
+}
+
+.brand-leaf {
+  color: #b7e4c7;
+  filter: drop-shadow(0 1px 2px rgba(10, 24, 16, 0.35));
 }
 
 .header-controls {
@@ -93,8 +106,10 @@ body {
   align-items: center;
   gap: 2px;
   padding: 2px;
-  background: var(--neutral-bg);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 8px;
 }
 
@@ -109,7 +124,7 @@ body {
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
+  color: #f2f7f0;
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -121,21 +136,21 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .font-btn:hover:not(:disabled) {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: var(--primary-soft);
-  border-color: #c7d2fe;
-  color: var(--primary);
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
 }
 
 .font-btn:active:not(:disabled),
@@ -144,9 +159,10 @@ body {
 }
 
 .icon-btn.active {
-  background: var(--primary-soft);
-  border-color: var(--primary);
+  background: var(--surface);
+  border-color: var(--surface);
   color: var(--primary);
+  box-shadow: 0 2px 6px rgba(10, 24, 16, 0.22);
 }
 
 .font-btn:disabled {
@@ -158,7 +174,10 @@ body {
   display: flex;
   gap: 4px;
   padding: 3px;
-  background: #eceff7;
+  background: rgba(16, 36, 25, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
 }
 
@@ -172,7 +191,7 @@ body {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--text-muted);
+  color: rgba(242, 247, 240, 0.85);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -181,13 +200,14 @@ body {
 }
 
 .tab-btn:hover:not(.active) {
-  color: var(--text);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .tab-btn.active {
-  color: var(--primary);
+  color: var(--primary-hover);
   background: var(--surface);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(10, 24, 16, 0.22);
 }
 
 .count-badge {
@@ -198,8 +218,8 @@ body {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(100, 116, 139, 0.14);
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -220,7 +240,7 @@ body {
 
 .tab-panel.active {
   display: block;
-  animation: fadeIn 0.18s ease-out;
+  animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
@@ -248,16 +268,29 @@ body {
 /* Empty & Loading States */
 .empty-state {
   text-align: center;
-  padding: 36px 20px;
+  padding: 0 20px 24px;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: "";
+  display: block;
+  height: 148px;
+  margin: 0 -20px 16px;
+  background:
+    linear-gradient(180deg, rgba(252, 253, 249, 0) 68%, rgba(252, 253, 249, 1) 100%),
+    url("assets/botanical-empty.jpg") center 58% / cover no-repeat;
 }
 
 .empty-title {
   margin: 0 0 6px;
-  font-size: 1.05rem;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -280,7 +313,7 @@ body {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid #e0e7ff;
+  border: 2.5px solid #d5e6d8;
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -349,7 +382,7 @@ body {
   gap: 8px;
   margin-bottom: 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #edf1e8;
 }
 
 .card-top-row {
@@ -383,7 +416,7 @@ body {
 
 .context-pair {
   background: var(--surface-tint);
-  border: 1px solid #e6eaf8;
+  border: 1px solid #dce6d6;
   border-left: 3.5px solid var(--primary);
   border-radius: 4px 10px 10px 4px;
   padding: 10px 12px;
@@ -405,13 +438,13 @@ body {
   padding: 1px 4px;
   border-radius: 4px;
   font-weight: 700;
-  box-shadow: inset 0 -1px 0 rgba(202, 138, 4, 0.3);
+  box-shadow: inset 0 -1px 0 rgba(180, 128, 12, 0.32);
 }
 
 .context-de {
   margin: 0;
   padding-top: 5px;
-  border-top: 1px dashed #dde3f4;
+  border-top: 1px dashed #cddac6;
   font-size: 0.89rem;
   color: var(--text-secondary);
   font-style: italic;
@@ -427,10 +460,11 @@ body {
 
 .word-heading {
   margin: 0;
-  font-size: 1.42rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: var(--text);
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.46rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--primary-hover);
   word-break: break-word;
   line-height: 1.25;
 }
@@ -503,6 +537,7 @@ body {
   padding: 3px 10px;
   border-radius: 8px;
   background: var(--primary-soft);
+  border: 1px solid #cce3d3;
   font-size: 0.96rem;
   font-weight: 600;
   color: var(--primary);
@@ -564,7 +599,7 @@ body {
 .card-actions {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf1e8;
   display: flex;
   gap: 8px;
 }
@@ -593,15 +628,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
   color: #ffffff;
   width: 100%;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 2px 8px rgba(45, 106, 79, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.32);
+  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.34);
 }
 
 .btn-secondary {
@@ -666,7 +701,7 @@ body {
 }
 
 .saved-item:hover {
-  border-color: #c7d2fe;
+  border-color: #a7c9b0;
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -695,15 +730,16 @@ body {
 .saved-details {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf1e8;
   animation: fadeIn 0.16s ease-out;
 }
 
 .saved-word {
   margin: 0;
-  font-size: 1.08rem;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  color: var(--primary-hover);
 }
 
 .saved-translation {
@@ -738,7 +774,7 @@ body {
   gap: 8px;
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf1e8;
   font-size: 0.76rem;
   color: var(--text-muted);
 }
@@ -803,19 +839,32 @@ body {
   text-align: center;
 }
 
-/* Quiz */
+/* Quiz with Alpine Meadow Banner */
 .quiz-setup,
 .quiz-summary {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow: hidden;
+}
+
+.quiz-setup::before,
+.quiz-summary::before {
+  content: "";
+  display: block;
+  height: 118px;
+  margin: -16px -16px 2px;
+  background:
+    linear-gradient(180deg, rgba(252, 253, 249, 0) 62%, rgba(252, 253, 249, 1) 100%),
+    url("assets/meadow-quiz.jpg") center 55% / cover no-repeat;
 }
 
 .quiz-title {
   margin: 0;
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--primary-hover);
 }
 
 .quiz-progress-row {
@@ -828,7 +877,7 @@ body {
 .progress-track {
   width: 100%;
   height: 7px;
-  background: #e2e8f0;
+  background: #dde5d8;
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 14px;
@@ -837,7 +886,7 @@ body {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(90deg, #2d6a4f 0%, #52b788 100%);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -892,7 +941,7 @@ body {
 
 .quiz-answer-area {
   padding-top: 13px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf1e8;
   animation: fadeIn 0.18s ease-out;
 }
 
@@ -910,7 +959,7 @@ body {
 }
 
 .btn-missed:hover {
-  background: #fef3c7;
+  background: #f8ebc8;
 }
 
 .btn-got {
@@ -921,18 +970,15 @@ body {
 }
 
 .btn-got:hover {
-  background: #d1fae5;
+  background: #d2edd9;
 }
 
 .quiz-final-score {
   margin: 0;
-  font-size: 1.65rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--primary);
 }
 
 .quiz-missed-list {
